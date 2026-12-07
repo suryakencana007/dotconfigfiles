@@ -85,10 +85,22 @@ playerctl
 # Luciole: file manager native Wayland (C++23 + GLES, tanpa Qt/GTK), repo `extra`. Menggantikan
 # thunar sejak 2026-12-07: thunar + thunar-volman + thunar-archive-plugin + tumbler + exo +
 # libxfce4ui/libxfce4util/xfconf/libgtop dicabut. Luciole punya browser arsip bawaan (libarchive)
-# dan thumbnailer sendiri, jadi thunar-archive-plugin dan tumbler tidak lagi dibutuhkan; gvfs
+# dan thumbnailer sendiri (yang memanggil dua binary di bawah), jadi thunar-archive-plugin dan
+# tumbler tidak lagi dibutuhkan; gvfs
 # TETAP dipasang karena Luciole memakainya untuk Trash dan lokasi SFTP/SMB/WebDAV.
 # FileChooser-nya dipakai lewat portals/hyprland-portals.conf di paket stow `bin`.
 luciole
+# Thumbnailer Luciole memanggil dua binary luar (terbukti dari `strings /usr/bin/luciole`), jadi tanpa
+# keduanya pratinjau diam-diam kosong, tanpa pesan error:
+#   poppler            -> /usr/bin/pdftoppm, thumbnail PDF
+#   ffmpegthumbnailer  -> filmstrip di thumbnail video (thumbnail video dasar sudah jalan lewat ffmpeg
+#                         yang ikut mpv; ffmpegthumbnailer hanya menambah pinggiran filmstrip)
+# Keduanya optdep luciole. Dicabut tidak sengaja oleh commit 25f70a0 (pesan commit-nya menulis
+# "dipertahankan", diff-nya menghapus) dan dipulihkan 2026-12-07. Catat: yang dibutuhkan `poppler`,
+# BUKAN `poppler-glib` seperti sebelumnya -- poppler-glib dulu benar karena tumbler memakai API GLib,
+# Luciole memanggil pdftoppm langsung.
+poppler
+ffmpegthumbnailer
 gvfs
 # backend GVfs supaya lokasi jaringan Luciole benar-benar jalan: tanpa gvfs-smb, alamat smb://
 # gagal dengan "Operation not supported". Alamat yang diketik langsung tidak butuh mDNS.
@@ -104,6 +116,10 @@ gvfs-smb
 # ia berbasis libarchive sehingga membaca 7z dan RAR5 tanpa unrar.
 file-roller
 udiskie
+# Alat exfat (mkfs/fsck) yang dicari udisks2 lewat libblockdev-fs saat USB exfat ditancapkan. Dicabut
+# oleh commit 25f70a0 dengan alasan "paket itu sudah tidak ada", yang salah: paketnya ada di `extra`.
+# Dipulihkan 2026-12-07.
+exfatprogs
 # --- audio & jaringan ---
 pipewire
 pipewire-alsa

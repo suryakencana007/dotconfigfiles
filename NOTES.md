@@ -143,6 +143,41 @@ Hyprland's window borders, and the login screen.
   `hypr-lid-close` additionally locks right away when no external monitor is connected, so the
   lock is already up before logind suspends. Not ported: Omarchy's manual internal-display
   toggle/mirror binds and its scale bookkeeping.
+- **Luciole replaced Thunar as the file manager (2026-12-07, commit `25f70a0`).** Luciole (1.0.0,
+  `extra`, by the Noctalia authors) is a native Wayland file manager in C++23 on GLES: `ldd` shows it
+  links neither GTK nor Qt, so it draws its own widgets and ignores GTK CSS and GTK settings entirely.
+  Taking it dropped nine packages with Thunar: `thunar-volman`, `thunar-archive-plugin`, `tumbler`,
+  `exo`, `libxfce4ui`, `libxfce4util`, `xfconf`, `libgtop`. No replacement was needed for two of them
+  because Luciole has a built-in libarchive archive browser and its own thumbnailer. `file-roller`
+  stays, for *Extract here* from other paths. `gvfs` stays too, for Trash and the network locations,
+  and `gvfs-smb` was added because `smb://` fails with "Operation not supported" without it.
+  Consequences worth knowing:
+  - **The font reaches it through fontconfig, not gsettings.** Because it is not GTK, the
+    `org.gnome.desktop.interface` keys set by `gtk_theme()` do nothing for it; it links
+    `libfontconfig` and pango, so it follows the generic `monospace` alias in the `fontconfig`
+    package. Icons are different: it loads Papirus through gdk-pixbuf and librsvg, so the
+    folder-color note still applies to it.
+  - **The file picker needs one portal file.** `bin` carries
+    `.config/xdg-desktop-portal/hyprland-portals.conf`, because xdg-desktop-portal reads a portal
+    configuration as a whole: `default=hyprland;gtk` is copied verbatim from `/usr/share` and only
+    `FileChooser` is redirected to `luciole;gtk`, with gtk kept as the fallback.
+  - **Mounting is entirely udiskie's job now.** `thunar-volman` is gone and Luciole has no volume
+    manager of its own; it only shows what is already mounted, through gvfs. `autostart.lua` starts
+    `udiskie --automount`.
+  - **Three packages left `resi/packages.pacman` in that commit that should not have; restored
+    2026-12-07.** Its message said `poppler-glib` and `ffmpegthumbnailer` were *kept* as Luciole
+    optdeps (PDF thumbnails, filmstrip edges), but the diff deleted both lines; `exfatprogs` was
+    deleted too, on the stated grounds that the package "no longer exists", which is false — it is in
+    `extra` at 1.4.5 and is an optdep of `udisks2` through `libblockdev-fs`. All three stayed
+    explicitly installed on `legionarch`, which is why nothing showed there, and `pactree -r` confirms
+    none of them is pulled in by any other package in the list, so every fresh install since that
+    commit got none of them: no PDF thumbnails, no filmstrip edges, no exfat tooling for a USB stick.
+    What went back in is **`poppler`, not `poppler-glib`**: `strings /usr/bin/luciole` shows Luciole
+    shells out to `pdftoppm` (owned by `poppler`) and to `ffmpegthumbnailer`, so it needs neither the
+    GLib bindings nor a thumbnailer service. `poppler-glib` was the right package in the Thunar era,
+    when `tumbler` did PDF thumbnails through the GLib API; it is still installed here as an optdep of
+    `libvips`, just no longer listed. Plain video thumbnails never depended on any of this: `ffmpeg`
+    arrives with mpv, and `ffmpegthumbnailer` only adds the filmstrip edges.
 - **Avahi stays, its dead launcher overrides do not (2026-12-07).** The `bin` package carried
   `NoDisplay=true` overrides for `bssh`, `bvnc` and `avahi-discover` to keep them out of the Noctalia
   launcher and rofi drun. The `avahi` package still ships its CLI tools (`avahi-browse`,
@@ -218,8 +253,12 @@ Hyprland's window borders, and the login screen.
   `#362b32`; it applies to every floating panel). `pinned` takes desktop IDs without `.desktop`; with the
   suffix nothing is pinned and nothing is logged. The junk entries are hidden with `NoDisplay=true`
   overrides in `bin/.local/share/applications/` (same desktop ID as the system file, like Omarchy does),
-  which hides them in rofi drun too and travels to every machine. Noctalia's app index missed one of the
-  newly created overrides until the shell was restarted (`hypr-restart-shell`).
+  which hides them in rofi drun too and travels to every machine. Four of those overrides have since
+  been deleted, because the entries they suppressed stopped existing: `xfce4-about` with the Thunar
+  stack, and `bssh`/`bvnc`/`avahi-discover` when avahi stopped shipping its GUI tools (see the avahi
+  entry above). `lstopo`, the two Qt V4L2 tools, Rofi and Rofi Theme Selector are the ones still
+  hidden. Noctalia's app index missed one of the newly created overrides until the shell was
+  restarted (`hypr-restart-shell`).
 - **Noctalia 5.2 event sounds need `sound-theme-freedesktop`** (2026-09-28). 5.2 turned on `enable_sounds` with
   `sound_theme = "freedesktop"`; without the theme package it logged "sound theme 'freedesktop' is missing
   sound" for message-new-instant, audio-volume-change, power-plug, power-unplug and screen-capture, and
@@ -547,15 +586,17 @@ Quadlets should be able to sit next to the repo file.
   enumeration, and ACP logs `Path UMC202HD 192k Output is not a volume or mute control`; all three are
   firmware/driver quirks of this interface and harmless (levels are hardware knobs).
 
-- **Thunar archive operations use file-roller, not PeaZip** (2026-11-24). `thunar-archive-plugin` adds
-  *Extract Here / Extract To… / Create Archive…* to the context menu and picks its backend from the
-  `/usr/lib/xfce4/thunar-archive-plugin/<app>.tap` wrappers that match the archive MIME handlers (one
-  supported backend is used automatically, several show a chooser). The plugin ships `ark`, `engrampa`
-  and `file-roller` taps, and `peazip` ships its own `peazip.tap` — so PeaZip *was* already supported;
-  file-roller was chosen anyway because it is libarchive-based and reads 7z and RAR5 with no `unrar`, and
-  PeaZip was removed. `thunar-archive-plugin` and `file-roller` are listed in `resi/packages.pacman`
-  next to `thunar`. Installing file-roller also moved the default archive MIME handler from PeaZip to
-  `org.gnome.FileRoller.desktop`.
+- **file-roller over PeaZip as the archive backend** (2026-11-24; the Thunar half is history, see the
+  Luciole entry above). Back then `thunar-archive-plugin` added *Extract Here / Extract To… / Create
+  Archive…* to the context menu and picked its backend from the
+  `/usr/lib/xfce4/thunar-archive-plugin/<app>.tap` wrappers matching the archive MIME handlers (one
+  supported backend was used automatically, several showed a chooser). The plugin shipped `ark`,
+  `engrampa` and `file-roller` taps, and `peazip` shipped its own `peazip.tap` — so PeaZip *was* already
+  supported; file-roller was chosen anyway because it is libarchive-based and reads 7z and RAR5 with no
+  `unrar`, and PeaZip was removed. Installing file-roller also moved the default archive MIME handler
+  from PeaZip to `org.gnome.FileRoller.desktop`. `thunar-archive-plugin` went with Thunar on 2026-12-07
+  and Luciole browses archives itself, but `file-roller` is still in `resi/packages.pacman`: it owns the
+  archive MIME handler, so *Extract here* from anywhere else still goes through it.
 
 - **Noctalia's polkit agent is what draws the password dialogs** (2026-11-24). polkit is the
   authorization framework behind `pkexec`, GParted, format/mount tools, etc.; the *agent* is the process
@@ -606,8 +647,9 @@ through the GUI instead, or removed from `settings.toml` by hand. `resi-shell do
 ## Gotchas for anyone editing this repo (human or AI)
 
 - **`sed -i` on a per-file stow symlink replaces the symlink with a regular file.** Packages stowed
-  `--no-folding` (`hypr`, `noctalia`, `gtk`, `claude`, `bin`) expose every file in them as a
-  standalone symlink in `$HOME`. `sed -i` writes a temp file and renames it over the target, which
+  `--no-folding` (`hypr`, `noctalia`, `gtk`, `claude`, `pi`, `bin`, `containers`, `wireplumber`)
+  expose every file in them as a standalone symlink in `$HOME`. `sed -i` writes a temp file and
+  renames it over the target, which
   silently drops the symlink — the edit then lives only in `$HOME`, never reaches the repo, and
   `git status` shows nothing changed. This happened once (`hypr/bindings/noctalia.lua`, 2026-09-23)
   and cost two keybindings that only worked locally until caught. Edit through the repo path
@@ -689,3 +731,9 @@ through the GUI instead, or removed from `settings.toml` by hand. `resi-shell do
   for `Shift+Print` (window screenshots) specifically.
 - The GTK folder-icon color (Papirus) doesn't follow the wallpaper palette; only the app chrome
   does. `papirus-folders` (AUR) could recolor it but hasn't been added.
+- Nothing guards `resi/packages.pacman` against a package being dropped by accident. The
+  `poppler`/`ffmpegthumbnailer`/`exfatprogs` case above went unnoticed for as long as it did because
+  every package in the list was installed on this machine while three *installed* packages were no
+  longer in the list — a direction `resi-shell doctor` does not look in. Checking it properly means
+  deciding which explicitly installed packages are supposed to be listed, which is not obvious (fonts
+  added through Install > Font, one-off tools), so it is written down here rather than guessed at.
