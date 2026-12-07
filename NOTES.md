@@ -150,6 +150,16 @@ Hyprland's window borders, and the login screen.
   alacritty (icons one cell wide, the prompt stays aligned), `JetBrainsMono Nerd Font` for UI text
   (Noctalia `shell.toml`, rofi, mpv OSD/subtitles, Hyprland groupbar, which used the fontconfig
   `monospace` alias before). The greeter follows the shell font through auto-sync.
+  Two gaps were closed on 2026-12-07: GTK apps (Brave, Thunar, portal dialogs) were still on the
+  `adwaita-fonts` default because `gtk-3.0/settings.ini` deliberately leaves the font name to gsettings
+  but nothing ever set it, so `gtk_theme()` in `install.sh` now sets `font-name`, `document-font-name`
+  and `monospace-font-name` (guarded by an `fc-list` check, and re-run by `first-login` after a
+  `--chroot` install); and the generic `monospace` family still resolved to Noto Sans Mono, so the new
+  `fontconfig` stow package (`.config/fontconfig/fonts.conf`) aliases it to `JetBrainsMono Nerd Font Mono`.
+  `ttf-meslo-nerd` was removed the same day: a leftover of the pre-2026-09-28 Powerlevel10k setup, never
+  listed in `resi/packages.pacman`, and referenced by no config. Emoji fallback is deliberately NOT set in
+  `fonts.conf`: DejaVu Sans outranks Noto Color Emoji through the system configs, and a `<prefer>` entry
+  was measured to leave `fc-match -s` ordering unchanged, so fixing it needs a system conf.d change instead.
 - **Notifications and OSD (2026-09-27)** (`noctalia/notifications.toml`). Toasts and the OSD were 97% opaque and
   sat 8 px below the bar with the toast edge about 12 px inside the islands' edge. They now use
   `background_opacity = 0.78` (blurred by the existing `noctalia-notification`/`noctalia-osd` layer rule, same

@@ -21,7 +21,7 @@ OFFLINE_MARKER="$HOME/.local/state/resi/offline-install-pending"     # plugin nv
 RESI_VENDOR="${RESI_VENDOR:-/usr/share/resi-shell/vendor}"           # tarball vendor dari ISO offline (bind-mount saat chroot)
 for a in "$@"; do case "$a" in install|update|doctor|packages|first-login|lockscreen-layout|iso-relink) CMD="$a" ;; --force) FORCE=1 ;; --dry-run|-n) DRY=1 ;; -y|--yes) YES=1 ;; --chroot) CHROOT=1; YES=1 ;; --offline) OFFLINE=1 ;; -h|--help) sed -n '2,9p' "$0"; exit 0 ;; *) echo "unknown argument: $a" >&2; exit 2 ;; esac; done
 
-PKGS_FOLD=(zsh git alacritty tmux nvim rofi mpv brave fastfetch)            # stow biasa (folder boleh dilipat)
+PKGS_FOLD=(zsh git alacritty tmux nvim rofi mpv brave fastfetch fontconfig)  # stow biasa (folder boleh dilipat)
 PKGS_NOFOLD=(hypr noctalia claude pi bin gtk containers wireplumber)   # --no-folding: folder tetap nyata (overlay host, resource agent & file render bisa masuk)
 HOST="$(cat /etc/hostname 2>/dev/null || hostname)"
 
@@ -258,13 +258,24 @@ arcane_setup() {
 }
 
 gtk_theme() {
-  step "GTK theme (adw-gtk3 + Papirus, dark mode)"
+  step "GTK theme (adw-gtk3 + Papirus, dark mode, JetBrains Mono)"
   if (( CHROOT )); then run mkdir -p "$(dirname "$FIRST_LOGIN_MARKER")"; run touch "$FIRST_LOGIN_MARKER"; warn "deferred to first login (needs a session D-Bus for gsettings)"; return; fi
   # Warna GTK dirender template builtin Noctalia gtk3/gtk4 (aktifkan di Settings > Templates; tersimpan di state).
   # Hook Noctalia yang menyetel gtk-theme adw-gtk3-dark saat tema berganti; ikon dan mode gelap diset di sini.
   have gsettings || { warn "gsettings not found"; return; }
   run gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
   [ -d /usr/share/themes/adw-gtk3-dark ] && run gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
+  # Font UI GTK (Brave, Thunar, dialog portal): disamakan dengan terminal, Noctalia, rofi, dan mpv.
+  # Tanpa ini GTK memakai bawaan adwaita-fonts (Adwaita Sans/Mono 11), jadi aplikasi beda font dari shell.
+  # Keluarga generik "monospace" diarahkan ke font yang sama lewat paket stow fontconfig (fonts.conf).
+  if fc-list : family 2>/dev/null | grep -q 'JetBrainsMono Nerd Font'; then
+    run gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 11'
+    run gsettings set org.gnome.desktop.interface document-font-name 'JetBrainsMono Nerd Font 11'
+    run gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font Mono 11'
+    ok "GTK font: JetBrainsMono Nerd Font 11"
+  else
+    warn "JetBrainsMono Nerd Font not found (install ttf-jetbrains-mono-nerd); GTK font left as is"
+  fi
   # Ikon: Papirus-Dark-Resi (Papirus-Dark dengan warna folder mengikuti tema, dibangun hypr-folder-color di home);
   # jatuh ke Papirus-Dark bila skripnya belum ada. Template Noctalia folder-color memperbaruinya tiap tema berubah.
   if [ -d /usr/share/icons/Papirus-Dark ]; then
