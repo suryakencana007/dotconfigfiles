@@ -17,7 +17,7 @@ show_app_actions = false          # aksi .desktop tidak ikut dicari (tetap ada v
 sort_by_usage = true              # app sering dipakai naik ke atas
 # Tampil paling atas dengan ikon pin saat launcher dibuka. ID desktop TANPA akhiran ".desktop"
 # (dengan akhiran, pin diam-diam tidak berefek; diuji di Noctalia 5.1). App yang tidak terpasang dilewati.
-pinned = [ "Alacritty", "brave-browser", "thunar", "dev.zed.Zed", "spotify" ]
+pinned = [ "Alacritty", "brave-browser", "dev.noctalia.luciole", "dev.zed.Zed", "spotify" ]
 
 [shell.panel]
 launcher_placement = "floating"   # kartu melayang di tengah layar (default, ditulis eksplisit)

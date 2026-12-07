@@ -20,7 +20,7 @@ o.window("(TUI.float|imv|mpv|org.gnome.Evince|org.pulseaudio.pavucontrol|nm-conn
 
 -- Dialog portal (file picker, screen share) selalu mengambang.
 o.window("xdg-desktop-portal-gtk", { tag = "+floating-window" })
-o.window({ class = "(luciole|Luciole|thunar|Thunar|brave-browser)", title = "^(Open.*Files?|Open [F|f]older.*|Save.*Files?|Save.*As|Save|All Files|[C|c]hoose.*)" }, { tag = "+floating-window" })
+o.window({ class = "(luciole|Luciole|brave-browser)", title = "^(Open.*Files?|Open [F|f]older.*|Save.*Files?|Save.*As|Save|All Files|[C|c]hoose.*)" }, { tag = "+floating-window" })
 
 -- Jendela daftar keybinding (Super+K): class sendiri supaya ukurannya tidak ditimpa tag floating-window.
 o.window("^hypr-keybindings$", { float = true })

@@ -150,7 +150,8 @@ Hyprland's window borders, and the login screen.
   alacritty (icons one cell wide, the prompt stays aligned), `JetBrainsMono Nerd Font` for UI text
   (Noctalia `shell.toml`, rofi, mpv OSD/subtitles, Hyprland groupbar, which used the fontconfig
   `monospace` alias before). The greeter follows the shell font through auto-sync.
-  Two gaps were closed on 2026-12-07: GTK apps (Brave, Thunar, portal dialogs) were still on the
+  Two gaps were closed on 2026-12-07: GTK apps (file-roller, nwg-displays, xdg-desktop-portal-gtk
+  dialogs) were still on the
   `adwaita-fonts` default because `gtk-3.0/settings.ini` deliberately leaves the font name to gsettings
   but nothing ever set it, so `gtk_theme()` in `install.sh` now sets `font-name`, `document-font-name`
   and `monospace-font-name` (guarded by an `fc-list` check, and re-run by `first-login` after a

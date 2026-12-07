@@ -23,6 +23,7 @@ identitas git diset lokal di repo). Tiap folder tingkat pertama = satu paket sto
 | pi | `.pi/agent/skills/*`, `.pi/agent/agents/*`, `.pi/agent/extensions/subagent/*` | `--no-folding` (resource Pi per file; tidak menimpa settings, auth, atau session) |
 | rofi | `.config/rofi/config.rasi`, `layout.rasi` (noctalia.rasi = render, ignored) | folder |
 | gtk | `.config/gtk-3.0/settings.ini`, `.config/gtk-4.0/settings.ini` (render noctalia.css/gtk.css tinggal di ~/.config, di luar repo) | `--no-folding` |
+| fontconfig | `.config/fontconfig/fonts.conf`: alias keluarga generik `monospace` -> `JetBrainsMono Nerd Font Mono` (sejak 2026-12-07; sebelumnya Noto Sans Mono). Dipakai juga Luciole, yang bukan GTK jadi tidak kena gsettings font. Emoji sengaja tidak diatur di sini | file |
 | containers | `.config/containers/systemd/arcane.container` (Quadlet Arcane; rahasia podman secret, bukan di repo) | `--no-folding` (folder `~/.config/containers` juga dipakai podman/podman-tui dan quadlet lain) |
 | wireplumber | `.config/wireplumber/wireplumber.conf.d/51-umc202hd.conf` (paksa profile `pro-audio` untuk Behringer UMC202HD 1397:0507; auto-select WirePlumber sengaja melewati `pro-audio` sehingga kartu ini jatuh ke `off` dan tak punya sink/source) | `--no-folding` (folder `~/.config/wireplumber` bisa diisi conf tambahan per mesin) |
 | brave | `.config/brave-flags.conf` (`--password-store=gnome-libsecret`) | file (masuk PKGS_FOLD) |

@@ -265,9 +265,10 @@ gtk_theme() {
   have gsettings || { warn "gsettings not found"; return; }
   run gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
   [ -d /usr/share/themes/adw-gtk3-dark ] && run gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
-  # Font UI GTK (Brave, Thunar, dialog portal): disamakan dengan terminal, Noctalia, rofi, dan mpv.
+  # Font UI GTK (file-roller, nwg-displays, dialog xdg-desktop-portal-gtk): disamakan dengan terminal,
+  # Noctalia, rofi, dan mpv. Luciole TIDAK kena jalur ini (bukan GTK); dia ikut lewat alias fontconfig
+  # "monospace" di paket stow fontconfig, karena link ke libfontconfig + pango.
   # Tanpa ini GTK memakai bawaan adwaita-fonts (Adwaita Sans/Mono 11), jadi aplikasi beda font dari shell.
-  # Keluarga generik "monospace" diarahkan ke font yang sama lewat paket stow fontconfig (fonts.conf).
   if fc-list : family 2>/dev/null | grep -q 'JetBrainsMono Nerd Font'; then
     run gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 11'
     run gsettings set org.gnome.desktop.interface document-font-name 'JetBrainsMono Nerd Font 11'

@@ -143,7 +143,7 @@ Also worth doing once:
 |---|---|
 | Menu / app launcher | `Super+Space` / `Super+Alt+Space` |
 | Terminal / terminal with tmux | `Super+Enter` / `Super+Alt+Enter` |
-| Browser (Brave) / file manager (Thunar) | `Super+Shift+B` / `Super+Shift+F` |
+| Browser (Brave) / file manager (Luciole) | `Super+Shift+B` / `Super+Shift+F` |
 | Close window / fullscreen / float | `Super+W` / `Super+F` / `Super+T` |
 | Focus / swap window / switch workspace | `Super+arrows` / `Super+Shift+arrows` / `Super+1..0` |
 | Copy / paste / cut / select all, in every app | `Super+C` / `Super+V` / `Super+X` / `Super+A` |
@@ -197,7 +197,8 @@ Yes/No, and so does the update.
 - Bar, panels, notifications and the launcher share one style: frosted glass, square corners, the same
   10 px spacing as the windows.
 - Folder icons follow the theme too (`hypr-folder-color` picks the closest Papirus color).
-- Thunar and other GTK apps use adw-gtk3 with Papirus icons in dark mode.
+- GTK apps (file-roller, nwg-displays, portal dialogs) use adw-gtk3 with Papirus icons in dark
+  mode. Luciole is not GTK, but loads the same Papirus icons through gdk-pixbuf/librsvg.
 - Font everywhere: JetBrains Mono Nerd Font.
 
 ### Bar and panels
