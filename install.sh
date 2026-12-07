@@ -328,6 +328,28 @@ finish() {
 MSG
 }
 
+# Drift antara dua salinan resource agent: claude/.claude dan pi/.pi/agent. Isinya HARUS sama kecuali bagian
+# platform-specific (frontmatter tools/model, nama "Claude"/"Pi", panduan tool read milik Pi). Beda yang disengaja
+# itu dibekukan di resi/agent-drift.allow, sehingga doctor hanya mengeluh saat ada beda BARU. Tanpa cek ini kedua
+# salinan menyimpang diam-diam: 2026-12-07 ketemu baris gtk lama di pi, containers/wireplumber hilang di claude,
+# dan daftar skrip bin stale di keduanya. Nomor baris sengaja dibuang dari diff supaya baseline tidak ikut berubah
+# hanya karena isi bergeser ke atas/bawah.
+AGENT_DRIFT_ALLOW="$REPO/resi/agent-drift.allow"
+agent_drift_report() {   # $1 = dir kerja; laporan kanonik ke stdout
+  local c="$REPO/claude/.claude" p="$REPO/pi/.pi/agent" f d
+  # LC_ALL=C: urutan sort/comm harus byte-order, bukan collation locale, supaya baseline identik di semua
+  # mesin (dynarch/legionarch dan chroot ISO). Tanpa ini "README.md" berpindah tempat dan doctor lapor drift palsu.
+  (cd "$c" && find . -type f | sed 's|^\./||' | LC_ALL=C sort) >"$1/c.lst"
+  (cd "$p" && find . -type f | sed 's|^\./||' | LC_ALL=C sort) >"$1/p.lst"
+  echo "## only-in-claude"; LC_ALL=C comm -23 "$1/c.lst" "$1/p.lst"
+  echo "## only-in-pi";     LC_ALL=C comm -13 "$1/c.lst" "$1/p.lst"
+  while read -r f; do
+    d=$(diff "$c/$f" "$p/$f" | grep -E '^[<>]')
+    [ -n "$d" ] && { echo "## $f"; printf '%s\n' "$d"; }
+  done < <(LC_ALL=C comm -12 "$1/c.lst" "$1/p.lst")
+  return 0
+}
+
 doctor() {
   set +e     # doctor melapor, tidak boleh berhenti diam-diam saat satu cek gagal (mis. hyprctl di luar sesi Hyprland)
   step "Doctor: $HOST"
@@ -437,6 +459,25 @@ doctor() {
     else
       warn "greeter never configured: $state missing (run: resi-shell install)"
     fi
+  fi
+  if [ -d "$REPO/claude/.claude" ] && [ -d "$REPO/pi/.pi/agent" ]; then
+    adtmp=$(mktemp -d); agent_drift_report "$adtmp" >"$adtmp/cur"
+    if [ "${RESI_BLESS_AGENT_DRIFT:-0}" = 1 ]; then
+      install -m644 "$adtmp/cur" "$AGENT_DRIFT_ALLOW"
+      ok "agent drift baseline rewritten: resi/agent-drift.allow ($(grep -c '^##' "$adtmp/cur") sections)"
+    elif [ ! -f "$AGENT_DRIFT_ALLOW" ]; then
+      warn "no claude/pi drift baseline yet (create it: RESI_BLESS_AGENT_DRIFT=1 resi-shell doctor)"; bad=1
+    elif diff -q "$AGENT_DRIFT_ALLOW" "$adtmp/cur" >/dev/null 2>&1; then
+      ok "claude/pi agent resources in sync (only the approved platform differences)"
+    else
+      warn "claude/pi agent resources drifted beyond resi/agent-drift.allow:"
+      diff "$AGENT_DRIFT_ALLOW" "$adtmp/cur" | grep -E '^[<>]' | cut -c1-100 | sed 's/^/      /' | head -20
+      printf '      %s\n' "outer < / > = the approved baseline vs what the files say now" \
+             "inner < / > = the claude copy vs the pi copy" \
+             "unify the two copies, or approve: RESI_BLESS_AGENT_DRIFT=1 resi-shell doctor"
+      bad=1
+    fi
+    rm -rf "$adtmp"
   fi
   (cd "$REPO" && git status --short | grep -q . && warn "repo has uncommitted changes" || ok "repo clean")
   (( bad )) && { echo; echo "Problems found. Run: resi-shell install"; return 1; } || echo "All healthy."

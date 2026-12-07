@@ -1,0 +1,27 @@
+## only-in-claude
+## only-in-pi
+README.md
+extensions/subagent/agents.ts
+extensions/subagent/index.ts
+## agents/dotfiles-keeper.md
+< tools: Bash, Read, Edit, Write, Grep, Glob, Skill
+< model: inherit
+> tools: read, bash, edit, write
+< 1. `cd ~/dotconfigfiles && git pull --ff-only && git log -3 --oneline && git status --short`. Beberapa sesi Claude
+> 1. `cd ~/dotconfigfiles && git pull --ff-only && git log -3 --oneline && git status --short`. Beberapa sesi Pi
+< - `cat` di-alias ke `bat -pp` dan `ls` ke `eza`; pakai `\command cat` bila butuh output mentah.
+> - Gunakan tool `read` untuk membaca file. Jika perlu output mentah dari shell interaktif, ingat `cat` dapat di-alias
+>   ke `bat -pp` dan `ls` ke `eza`; gunakan `command cat` atau `command ls`.
+## agents/hyprland-tweaker.md
+< tools: Bash, Read, Edit, Write, Grep, Glob, Skill
+< model: inherit
+> tools: read, bash, edit, write
+## agents/noctalia-tweaker.md
+< tools: Bash, Read, Edit, Write, Grep, Glob, Skill, WebFetch
+< model: inherit
+> tools: read, bash, edit, write
+## skills/terminal-stack/SKILL.md
+< - sudo butuh password dan Claude Code tidak punya TTY: berikan perintah `sudo pacman -S ...` untuk dijalankan
+> - sudo butuh password dan subagent Pi tidak punya TTY: berikan perintah `sudo pacman -S ...` untuk dijalankan
+< ## Seleksi mouse -> clipboard (seperti Claude Code)
+> ## Seleksi mouse -> clipboard

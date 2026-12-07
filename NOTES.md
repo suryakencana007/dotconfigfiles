@@ -143,6 +143,19 @@ Hyprland's window borders, and the login screen.
   `hypr-lid-close` additionally locks right away when no external monitor is connected, so the
   lock is already up before logind suspends. Not ported: Omarchy's manual internal-display
   toggle/mirror binds and its scale bookkeeping.
+- **Claude and Pi agent resources are checked for drift (2026-12-07).** `claude/.claude` and
+  `pi/.pi/agent` hold the same skills and agents for two different hosts, and they had quietly
+  diverged in both directions: the pi copy carried an outdated gtk row while the claude copy was
+  missing the containers and wireplumber rows, and the bin script list was stale in both (four
+  scripts missing, one desktop override never documented). `resi-shell doctor` now diffs the two
+  trees and fails on any difference not frozen in `resi/agent-drift.allow`, which records the
+  deliberately platform-specific lines: the `tools`/`model` frontmatter (Claude Code wants
+  capitalised names and has Grep/Glob/Skill/WebFetch, Pi wants lowercase `read, bash, edit, write`),
+  the "sesi Claude" / "sesi Pi" wording, Pi's note to prefer its own `read` tool over `cat`, and the
+  Claude Code references in terminal-stack. Approving a new baseline is
+  `RESI_BLESS_AGENT_DRIFT=1 resi-shell doctor`. The report drops diff line numbers so the baseline
+  survives content moving up or down, and forces `LC_ALL=C` so sort order is byte-order on every
+  machine; without that, locale collation moved `README.md` and produced phantom drift.
 - **Font: JetBrains Mono Nerd Font everywhere (2026-09-28)**, replacing MesloLGS. Chosen for code
   legibility (tall x-height, clearly different `0O`, `1lI`, `rn`/`m`), a repo package
   (`ttf-jetbrains-mono-nerd`, extra) instead of AUR, and full Nerd Font v3 icons for Powerlevel10k, eza,

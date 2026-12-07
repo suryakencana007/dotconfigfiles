@@ -35,6 +35,12 @@ identitas git diset lokal di repo). Tiap folder tingkat pertama = satu paket sto
 Daftar paket di `resi/packages.pacman` dan `resi/packages.aur`; greeter di `resi/greeter.toml`. Menambah paket
 sistem baru = tambah barisnya di daftar itu. `resi-shell doctor` = audit cepat (stow, symlink, config, program).
 
+Dua salinan resource agent (`claude/.claude` dan `pi/.pi/agent`) harus tetap sinkron. `resi-shell doctor`
+membandingkannya dan mengeluh kalau ada beda BARU; beda yang memang platform-specific (frontmatter `tools`/
+`model`, nama "Claude"/"Pi", panduan tool `read` milik Pi, referensi Claude Code) dibekukan di
+`resi/agent-drift.allow`. Mengubah salah satu salinan = ubah juga pasangannya. Kalau beda barunya memang
+disengaja, setujui baseline baru: `RESI_BLESS_AGENT_DRIFT=1 resi-shell doctor`.
+
 ## Aturan
 
 0. JANGAN `sed -i` langsung pada path di home yang berupa symlink per file (paket `--no-folding`: hypr, noctalia,
