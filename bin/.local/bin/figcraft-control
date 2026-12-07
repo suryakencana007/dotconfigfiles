@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# FigCraft dengan port kontrol lokal untuk Claude Desktop (MCP `figcraft-cli mcp --attach 47360`).
+# Otomasi dibatasi ke ~/Designs; figcraft menolak root yang tidak ada, jadi folder dibuat dulu.
+# Port bisa diganti lewat FIGCRAFT_CONTROL_PORT (samakan dengan --attach di claude_desktop_config.json).
+set -euo pipefail
+root="$HOME/Designs"
+mkdir -p "$root"
+exec figcraft --control "${FIGCRAFT_CONTROL_PORT:-47360}" --automation-write-root "$root" "$@"

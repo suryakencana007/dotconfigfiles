@@ -82,24 +82,22 @@ hypridle
 # widget "now playing" di lock screen (hypr-lock --media)
 playerctl
 # --- file manager & mount ---
-thunar
-thunar-volman
-# operasi arsip di klik-kanan Thunar (Extract Here / Extract To / Create Archive).
-# thunar-archive-plugin memilih backend dari file .tap di /usr/lib/xfce4/thunar-archive-plugin/
-# yang cocok dengan handler MIME arsip. file-roller dipakai karena berbasis libarchive:
-# baca 7z dan RAR5 tanpa perlu unrar. (PeaZip juga punya .tap sendiri, tapi tidak dipakai di sini.)
-thunar-archive-plugin
-file-roller
+# Luciole: file manager native Wayland (C++23 + GLES, tanpa Qt/GTK), repo `extra`. Menggantikan
+# thunar sejak 2026-12-07: thunar + thunar-volman + thunar-archive-plugin + tumbler + exo +
+# libxfce4ui/libxfce4util/xfconf/libgtop dicabut. Luciole punya browser arsip bawaan (libarchive)
+# dan thumbnailer sendiri, jadi thunar-archive-plugin dan tumbler tidak lagi dibutuhkan; gvfs
+# TETAP dipasang karena Luciole memakainya untuk Trash dan lokasi SFTP/SMB/WebDAV.
+# FileChooser-nya dipakai lewat portals/hyprland-portals.conf di paket stow `bin`.
+luciole
 gvfs
-# thumbnail di Thunar: tanpa tumbler ia diam-diam tidak punya pratinjau sama sekali
-# (log Thunar: "ThunarThumbnailer: Failed to retrieve supported types"). tumbler sendirian hanya
-# mencakup gambar (lewat gdk-pixbuf) dan font; dua baris berikutnya optdepend-nya, bukan dependensi,
-# jadi pacman TIDAK menariknya sendiri dan harus disebut di sini.
-tumbler
-poppler-glib        # pratinjau PDF
-ffmpegthumbnailer   # pratinjau video dan audio
+# backend GVfs supaya lokasi jaringan Luciole benar-benar jalan: tanpa gvfs-smb, alamat smb://
+# gagal dengan "Operation not supported"; gvfs-dnssd yang menemukan share SMB/WebDAV di LAN.
+gvfs-smb
+gvfs-dnssd
+# file-roller tetap dipasang: `Extract here` dari terminal/berkas manager lain memakainya, dan
+# ia berbasis libarchive sehingga membaca 7z dan RAR5 tanpa unrar.
+file-roller
 udiskie
-exfatprogs
 # --- audio & jaringan ---
 pipewire
 pipewire-alsa
