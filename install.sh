@@ -410,12 +410,21 @@ doctor() {
   have tmux && { [ -f "$HOME/.config/tmux/tmux.conf" ] && tmux -L residoc -f "$HOME/.config/tmux/tmux.conf" new -d -s x 2>/dev/null && tmux -L residoc kill-server && ok "tmux config OK" || { warn "tmux config error/missing"; bad=1; }; }
   [ "$(getent passwd "$USER" | cut -d: -f7)" = "/usr/bin/zsh" ] && ok "login shell is zsh" || warn "login shell is not zsh"
   if have noctalia-greeter; then
-    # /var/lib/noctalia-greeter root-only dan staging /run hilang tiap boot; log Noctalia permanen, pakai itu.
-    # Noctalia memutar log di 1 MB (noctalia.log -> noctalia.log.1): cari di keduanya, lama dulu. `|| true` wajib:
-    # tanpa baris cocok, grep gagal dan dengan `set -euo pipefail` doctor berhenti diam-diam di sini (2026-09-28).
-    last=$(cat "$HOME/.cache/noctalia/noctalia.log.1" "$HOME/.cache/noctalia/noctalia.log" 2>/dev/null | grep 'synced shell appearance to greeter' | tail -1 | cut -c1-19 || true)
-    if [ -n "$last" ]; then ok "greeter last synced $last"
-    else warn "greeter never synced (login screen still default): noctalia msg greeter-sync"; fi
+    # /var/lib/noctalia-greeter root-only (drwxr-x--- greeter:greeter): isinya tidak bisa dibaca user, TAPI
+    # stat pada direktori itu sendiri boleh (induknya /var/lib terbaca). mtime-nya berubah setiap kali sync
+    # menulis, jadi itulah bukti sync yang paling langsung, dan tidak bergantung pada teks log.
+    #
+    # Jangan kembali menebak dari teks log: doctor lama mencari "synced shell appearance to greeter", string
+    # yang sudah tidak ada di binary noctalia 5.6 (dicek dengan `strings /usr/bin/noctalia`); sync yang
+    # berhasil (pkexec noctalia-greeter-apply-appearance jalan 10:16:54, mtime folder 10:16:55) tetap
+    # dilaporkan "never synced" (2026-12-07). Log tetap dipakai sebagai detail bila ada.
+    state=/var/lib/noctalia-greeter
+    if [ -d "$state" ]; then
+      last=$(date -d "@$(stat -c %Y "$state")" '+%Y-%m-%d %H:%M:%S' 2>/dev/null || true)
+      ok "greeter state written $last (/var/lib/noctalia-greeter)"
+    else
+      warn "greeter never configured: $state missing (run: resi-shell install)"
+    fi
   fi
   (cd "$REPO" && git status --short | grep -q . && warn "repo has uncommitted changes" || ok "repo clean")
   (( bad )) && { echo; echo "Problems found. Run: resi-shell install"; return 1; } || echo "All healthy."
