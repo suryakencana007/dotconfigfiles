@@ -154,9 +154,12 @@ Hyprland's window borders, and the login screen.
   `avahi-daemon` is deliberately left disabled, which has one consequence worth knowing: mDNS
   discovery does not work, so `dav+sd://` and browsing LAN shares find nothing, and `.local` names do
   not resolve (`nss-mdns` is not installed either). Plain `smb://<ip>/share` and `dav://`/`davs://`
-  are unaffected -- typed addresses need no mDNS. Note that `gvfs-dnssd` owns the WebDAV backend as
-  well as DNS-SD (`pacman -Qoq /usr/lib/gvfsd-dav` -> gvfs-dnssd, with `dav.mount` and `dav+sd.mount`),
-  so dropping it to save the dead discovery would also drop WebDAV. Still undecided.
+  are unaffected -- typed addresses need no mDNS. `gvfs-dnssd` was dropped the same day, once it was
+  clear it owns the WebDAV backend as well as DNS-SD (`pacman -Qoq /usr/lib/gvfsd-dav` -> gvfs-dnssd,
+  shipping `dav.mount` and `dav+sd.mount`): the discovery half never worked here and WebDAV is not
+  used, and it is an optional dep of gvfs and luciole, so removing it cascades into nothing. Luciole
+  keeps `gvfs` (Trash) and `gvfs-smb` (`smb://`), which were never in question. Reinstall gvfs-dnssd
+  to get `dav://` back; for LAN browsing it additionally needs nss-mdns and avahi-daemon enabled.
 - **Claude and Pi agent resources are checked for drift (2026-12-07).** `claude/.claude` and
   `pi/.pi/agent` hold the same skills and agents for two different hosts, and they had quietly
   diverged in both directions: the pi copy carried an outdated gtk row while the claude copy was

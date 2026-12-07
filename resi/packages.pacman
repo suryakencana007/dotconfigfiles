@@ -91,9 +91,15 @@ playerctl
 luciole
 gvfs
 # backend GVfs supaya lokasi jaringan Luciole benar-benar jalan: tanpa gvfs-smb, alamat smb://
-# gagal dengan "Operation not supported"; gvfs-dnssd yang menemukan share SMB/WebDAV di LAN.
+# gagal dengan "Operation not supported". Alamat yang diketik langsung tidak butuh mDNS.
+#
+# gvfs-dnssd SENGAJA TIDAK dipasang (dicabut 2026-12-07). Paket itu membawa dua hal sekaligus:
+# penemuan share di LAN lewat mDNS, dan backend WebDAV (dav://, davs://; `pacman -Qoq
+# /usr/lib/gvfsd-dav` -> gvfs-dnssd). Penemuannya tidak pernah jalan di sini karena avahi-daemon
+# dibiarkan disabled dan nss-mdns tidak dipasang, dan WebDAV tidak dipakai. Kalau suatu saat butuh
+# dav:// atau browsing share otomatis, pasang gvfs-dnssd lagi; khusus browsing, tambahkan juga
+# nss-mdns dan `systemctl enable --now avahi-daemon.socket`, karena paketnya saja tidak cukup.
 gvfs-smb
-gvfs-dnssd
 # file-roller tetap dipasang: `Extract here` dari terminal/berkas manager lain memakainya, dan
 # ia berbasis libarchive sehingga membaca 7z dan RAR5 tanpa unrar.
 file-roller
