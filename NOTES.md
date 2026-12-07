@@ -143,6 +143,20 @@ Hyprland's window borders, and the login screen.
   `hypr-lid-close` additionally locks right away when no external monitor is connected, so the
   lock is already up before logind suspends. Not ported: Omarchy's manual internal-display
   toggle/mirror binds and its scale bookkeeping.
+- **Avahi stays, its dead launcher overrides do not (2026-12-07).** The `bin` package carried
+  `NoDisplay=true` overrides for `bssh`, `bvnc` and `avahi-discover` to keep them out of the Noctalia
+  launcher and rofi drun. The `avahi` package still ships its CLI tools (`avahi-browse`,
+  `avahi-publish`, `avahi-resolve`) but no longer ships those three GUI tools, so the overrides hid
+  nothing and cannot start hiding anything again; removed, like `xfce4-about` before them.
+  Avahi itself is NOT removable: `pacman -Rns avahi` would take `pipewire-pulse` and `libcups` with
+  it, so audio would go. It is a dependency of `etcher-bin`, `gvfs-dnssd`, `libcups`, `passim`,
+  `pipewire-pulse` and `tinysparql`, and it was never a Thunar leftover.
+  `avahi-daemon` is deliberately left disabled, which has one consequence worth knowing: mDNS
+  discovery does not work, so `dav+sd://` and browsing LAN shares find nothing, and `.local` names do
+  not resolve (`nss-mdns` is not installed either). Plain `smb://<ip>/share` and `dav://`/`davs://`
+  are unaffected -- typed addresses need no mDNS. Note that `gvfs-dnssd` owns the WebDAV backend as
+  well as DNS-SD (`pacman -Qoq /usr/lib/gvfsd-dav` -> gvfs-dnssd, with `dav.mount` and `dav+sd.mount`),
+  so dropping it to save the dead discovery would also drop WebDAV. Still undecided.
 - **Claude and Pi agent resources are checked for drift (2026-12-07).** `claude/.claude` and
   `pi/.pi/agent` hold the same skills and agents for two different hosts, and they had quietly
   diverged in both directions: the pi copy carried an outdated gtk row while the claude copy was
