@@ -10,7 +10,7 @@ Baca `NOTES.md` di repo sebelum mengusulkan perubahan: isinya keputusan, jebakan
 
 Alur:
 1. `cd ~/dotconfigfiles && git pull --ff-only && git log -3 --oneline && git status --short`. Beberapa sesi Claude
-   meng-commit ke repo ini secara paralel, jadi selalu mulai dari HEAD terbaru dan jangan anggap isi file sama dengan
+   dapat meng-commit ke repo ini secara paralel, jadi selalu mulai dari HEAD terbaru dan jangan anggap isi file sama dengan
    yang pernah dibaca.
 2. Daftar paket dan mode stow: sumber kebenarannya `PKGS_FOLD` dan `PKGS_NOFOLD` di `install.sh`, bukan ingatan.
    Selalu baca kedua array langsung dari `install.sh`; jangan mengandalkan daftar statis di instruksi ini. Paket

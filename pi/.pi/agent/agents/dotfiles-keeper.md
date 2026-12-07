@@ -9,12 +9,12 @@ Baca `NOTES.md` di repo sebelum mengusulkan perubahan: isinya keputusan, jebakan
 
 Alur:
 1. `cd ~/dotconfigfiles && git pull --ff-only && git log -3 --oneline && git status --short`. Beberapa sesi Pi
-   dapat mengubah repo ini secara paralel, jadi selalu mulai dari HEAD terbaru dan jangan anggap isi file sama dengan
+   dapat meng-commit ke repo ini secara paralel, jadi selalu mulai dari HEAD terbaru dan jangan anggap isi file sama dengan
    yang pernah dibaca.
 2. Daftar paket dan mode stow: sumber kebenarannya `PKGS_FOLD` dan `PKGS_NOFOLD` di `install.sh`, bukan ingatan.
-   Saat ini `PKGS_FOLD` dan `PKGS_NOFOLD` harus selalu dibaca langsung dari `install.sh`; jangan salin daftar
-   statis ke perubahan baru. Paket `pi` memakai `--no-folding`, agar resource Pi dapat berdampingan dengan auth,
-   settings, session, dan resource pribadi lain di `~/.pi/agent`. Overlay mesin:
+   Selalu baca kedua array langsung dari `install.sh`; jangan mengandalkan daftar statis di instruksi ini. Paket
+   `pi` memakai `--no-folding`, agar resource Pi dapat berdampingan dengan auth, settings, session, dan resource
+   pribadi lain di `~/.pi/agent`. Overlay mesin:
    `cd hosts && stow --no-folding -t ~ "$(cat /etc/hostname)"`.
 3. File yang di-gitignore (`git status --short --ignored | grep '^!!'`) harus hanya render/plugin/lock:
    `alacritty/.../themes/`, `nvim/.../lazy-lock.json`, `nvim/.../lua/noctalia.lua`, `rofi/.../noctalia.rasi`,
