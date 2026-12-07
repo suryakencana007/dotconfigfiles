@@ -1,0 +1,18 @@
+# Paket yang pernah tercatat di resi/packages.pacman atau .aur, sekarang sengaja tidak lagi, tapi masih
+# terpasang di mesin ini. Satu per baris, "#" komentar, format sama seperti daftar paket lain.
+#
+# Hanya untuk membungkam cek `resi-shell doctor` "installed but no longer in resi/packages.*". Cek itu
+# ada supaya baris yang HILANG dari daftar tidak lolos lagi seperti poppler, ffmpegthumbnailer dan
+# exfatprogs pada 2026-12-07 (commit 25f70a0, lihat NOTES.md). Jadi menambah baris di sini berarti
+# "pencabutan dari daftar ini memang disengaja, dan paketnya tetap ada di mesin karena alasan lain" --
+# bukan jalan pintas untuk menutup peringatan. Kalau paketnya memang masih dibutuhkan resi-shell,
+# kembalikan barisnya ke daftar paket, jangan ditulis di sini.
+#
+# Paket yang dicabut dari daftar DAN ikut di-uninstall tidak perlu dicantumkan: cek itu hanya melihat
+# paket yang masih terpasang (thunar, gvfs-dnssd, ttf-meslo-nerd karena itu tidak ada di sini).
+
+# Dicabut dari daftar 2026-12-07 bersama pemulihan poppler: Luciole memanggil /usr/bin/pdftoppm
+# (paket `poppler`), bukan API GLib, jadi `poppler-glib` tidak lagi dibutuhkan repo ini. Yang benar di
+# era Thunar, karena tumbler memakai API GLib-nya. Tetap terpasang di legionarch sebagai optdep
+# `libvips` (pemuat PDF untuk thumbnail carousel tema), dan itu urusan libvips, bukan daftar ini.
+poppler-glib

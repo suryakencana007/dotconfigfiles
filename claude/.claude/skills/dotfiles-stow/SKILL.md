@@ -35,6 +35,12 @@ identitas git diset lokal di repo). Tiap folder tingkat pertama = satu paket sto
 Daftar paket di `resi/packages.pacman` dan `resi/packages.aur`; greeter di `resi/greeter.toml`. Menambah paket
 sistem baru = tambah barisnya di daftar itu. `resi-shell doctor` = audit cepat (stow, symlink, config, program).
 
+JANGAN mencabut baris dari daftar paket tanpa mencabut paketnya juga: `resi-shell doctor` membandingkan
+daftar sekarang dengan semua versinya di riwayat git, dan gagal untuk paket yang hilang dari daftar tapi
+masih terpasang (arah ini yang melewatkan hilangnya poppler/ffmpegthumbnailer/exfatprogs, lihat NOTES.md).
+Kalau pencabutan dari daftar memang disengaja sementara paketnya tetap ada, catat alasannya di
+`resi/packages.dropped-ok`. `resi-shell packages` juga mencetak semua paket explicit di luar kedua daftar.
+
 Dua salinan resource agent (`claude/.claude` dan `pi/.pi/agent`) harus tetap sinkron. `resi-shell doctor`
 membandingkannya dan mengeluh kalau ada beda BARU; beda yang memang platform-specific (frontmatter `tools`/
 `model`, nama "Claude"/"Pi", panduan tool `read` milik Pi, referensi Claude Code) dibekukan di

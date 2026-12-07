@@ -334,6 +334,45 @@ MSG
 # salinan menyimpang diam-diam: 2026-12-07 ketemu baris gtk lama di pi, containers/wireplumber hilang di claude,
 # dan daftar skrip bin stale di keduanya. Nomor baris sengaja dibuang dari diff supaya baseline tidak ikut berubah
 # hanya karena isi bergeser ke atas/bawah.
+PKG_DROPPED_ALLOW="$REPO/resi/packages.dropped-ok"
+# Paket yang PERNAH tercatat di resi/packages.* menurut riwayat git, sekarang tidak lagi, tapi masih
+# terpasang sebagai paket explicit. Nama paket ke stdout, satu per baris.
+#
+# Kenapa lewat riwayat git dan bukan "semua yang terpasang tapi tidak terdaftar": yang kedua di
+# legionarch menghasilkan 41 paket (base, linux, kernel headers, driver GPU hasil deteksi, podman/mise/
+# yay yang dipasang on-demand oleh skrip kita, plus editor/game/alat kerja milik user). Isinya berbeda
+# di tiap mesin, jadi tidak ada satu dasar yang bisa dilacak repo, dan 41 peringatan palsu membuat cek
+# ini diabaikan. Riwayat git menyaring tepat kasus yang mahal: baris yang HILANG dari daftar padahal
+# paketnya masih terpasang -- artinya yang berubah daftarnya, bukan keputusan mencabut paket.
+#
+# Ini arah yang melewatkan hilangnya poppler/ffmpegthumbnailer/exfatprogs selama berhari-hari
+# (commit 25f70a0, lihat NOTES.md): semua paket yang ADA di daftar memang terpasang, jadi doctor hijau,
+# padahal daftarnya kehilangan tiga baris dan mesin baru kehilangan tiga paket.
+#
+# Paket yang dicabut dari daftar DAN ikut di-uninstall tidak pernah muncul di sini (thunar, gvfs-dnssd,
+# ttf-meslo-nerd): itu pencabutan yang memang disengaja.
+# Status: 0 = diperiksa (hasil di stdout), 2 = tidak bisa diperiksa. Dibedakan supaya doctor tidak
+# melaporkan "bersih" untuk pemeriksaan yang sebenarnya tidak berjalan.
+pkg_dropped() {
+  have git && have pacman || return 2
+  git -C "$REPO" rev-parse --git-dir >/dev/null 2>&1 || return 2   # repo dari tarball ISO tanpa .git
+  local c tmp; tmp=$(mktemp -d) || return 2
+  for c in $(git -C "$REPO" rev-list HEAD -- resi/packages.pacman resi/packages.aur 2>/dev/null); do
+    git -C "$REPO" show "${c}:resi/packages.pacman" 2>/dev/null
+    git -C "$REPO" show "${c}:resi/packages.aur" 2>/dev/null
+  done | pkglist /dev/stdin | LC_ALL=C sort -u >"$tmp/ever"
+  # LC_ALL=C di setiap sort/comm: comm menuntut urutan yang sama persis, dan collation locale
+  # menempatkan nama berbeda dari byte-order (lihat bug baseline agent drift di NOTES.md).
+  cat "$REPO/resi/packages.pacman" "$REPO/resi/packages.aur" | pkglist /dev/stdin | LC_ALL=C sort -u >"$tmp/now"
+  pacman -Qeq 2>/dev/null | LC_ALL=C sort >"$tmp/explicit"
+  [ -f "$PKG_DROPPED_ALLOW" ] && pkglist "$PKG_DROPPED_ALLOW" | LC_ALL=C sort -u >"$tmp/allow" || : >"$tmp/allow"
+  LC_ALL=C comm -23 "$tmp/ever" "$tmp/now" \
+    | LC_ALL=C comm -12 - "$tmp/explicit" \
+    | LC_ALL=C comm -23 - "$tmp/allow"
+  rm -rf "$tmp"
+  return 0
+}
+
 AGENT_DRIFT_ALLOW="$REPO/resi/agent-drift.allow"
 agent_drift_report() {   # $1 = dir kerja; laporan kanonik ke stdout
   local c="$REPO/claude/.claude" p="$REPO/pi/.pi/agent" f d
@@ -353,7 +392,7 @@ agent_drift_report() {   # $1 = dir kerja; laporan kanonik ke stdout
 doctor() {
   set +e     # doctor melapor, tidak boleh berhenti diam-diam saat satu cek gagal (mis. hyprctl di luar sesi Hyprland)
   step "Doctor: $HOST"
-  local bad=0
+  local bad=0 dropped dropped_rc
   for p in "${PKGS_FOLD[@]}" "${PKGS_NOFOLD[@]}"; do
     local extra=(); [[ " ${PKGS_NOFOLD[*]} " == *" $p "* ]] && extra=(--no-folding)
     if out=$(cd "$REPO" && stow -n -v "${extra[@]}" -t "$HOME" "$p" 2>&1 | grep -vE 'WARNING|simulation'); [ -z "$out" ]; then ok "stow $p"; else warn "stow $p: $out"; bad=1; fi
@@ -459,6 +498,18 @@ doctor() {
     else
       warn "greeter never configured: $state missing (run: resi-shell install)"
     fi
+  fi
+  dropped=$(pkg_dropped); dropped_rc=$?
+  if [ "$dropped_rc" = 2 ]; then
+    warn "cannot check for packages dropped from the lists (needs git history and pacman in this repo)"
+  elif [ -z "$dropped" ]; then
+    ok "no package dropped from resi/packages.* while still installed"
+  else
+    warn "installed but no longer in resi/packages.* (the list lost the line, the machine did not):"
+    printf '      %s\n' $dropped
+    printf '      %s\n' "a new machine will not get these; put the line back in resi/packages.pacman or .aur," \
+           "or record why it should stay unlisted in resi/packages.dropped-ok"
+    bad=1
   fi
   if [ -d "$REPO/claude/.claude" ] && [ -d "$REPO/pi/.pi/agent" ]; then
     adtmp=$(mktemp -d); agent_drift_report "$adtmp" >"$adtmp/cur"
@@ -773,7 +824,15 @@ case "$CMD" in
             fi
             update ;;
   doctor)   doctor ;;
-  packages) echo "# pacman"; pkglist "$REPO/resi/packages.pacman"; echo "# aur"; pkglist "$REPO/resi/packages.aur" ;;
+  packages) echo "# pacman"; pkglist "$REPO/resi/packages.pacman"; echo "# aur"; pkglist "$REPO/resi/packages.aur"
+            # Daftar penuh "terpasang tapi tidak terdaftar", yang di doctor disaring lewat riwayat git.
+            # Di sini tidak disaring: sebagai informasi memang itu yang ingin dilihat.
+            if have pacman; then
+              echo "# installed explicitly but not in either list (base system, hardware drivers, on-demand tools, your own)"
+              cat "$REPO/resi/packages.pacman" "$REPO/resi/packages.aur" | pkglist /dev/stdin | LC_ALL=C sort -u >"${TMPDIR:-/tmp}/resi-listed.$$"
+              pacman -Qeq 2>/dev/null | LC_ALL=C sort | LC_ALL=C comm -23 - "${TMPDIR:-/tmp}/resi-listed.$$"
+              rm -f "${TMPDIR:-/tmp}/resi-listed.$$"
+            fi ;;
   first-login) first_login ;;
   lockscreen-layout) lockscreen_layout ;;
   iso-relink) iso_relink ;;        # internal: dipakai installer ISO (resi-iso-postinstall) saat online

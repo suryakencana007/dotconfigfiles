@@ -178,6 +178,24 @@ Hyprland's window borders, and the login screen.
     when `tumbler` did PDF thumbnails through the GLib API; it is still installed here as an optdep of
     `libvips`, just no longer listed. Plain video thumbnails never depended on any of this: `ffmpeg`
     arrives with mpv, and `ffmpegthumbnailer` only adds the filmstrip edges.
+- **`doctor` checks the package list in the other direction too (2026-12-07).** Everything in
+  `resi/packages.*` being installed was already checked; nothing checked the reverse, and that is the
+  direction the `poppler`/`ffmpegthumbnailer`/`exfatprogs` loss hid in — the list lost three lines while
+  the machine kept all three packages, so every check stayed green and only a fresh install was poorer.
+  The naive form of the reverse check is useless: `pacman -Qeq` minus both lists is 41 packages on
+  `legionarch` (base, `linux`, kernel headers, the GPU driver chosen by detection, `podman`/`mise`/`yay`
+  that our own scripts install on demand, plus the user's editors, games and work tools), the set differs
+  on every machine, so there is no baseline the repo could track and 41 false alarms would get the check
+  ignored. `pkg_dropped()` narrows it with git history instead: the union of both lists across every
+  commit that touched them, minus the lists as they stand now, intersected with what is explicitly
+  installed. That is exactly "a line disappeared from the list but the package is still here", it needs no
+  per-machine baseline, and it stays silent for a package that was dropped *and* uninstalled on purpose
+  (`thunar`, `gvfs-dnssd`, `ttf-meslo-nerd` never show up). Deliberate exceptions go in
+  `resi/packages.dropped-ok`, which currently holds one: `poppler-glib`, dropped in favour of `poppler`
+  but still here as an optdep of `libvips`. It degrades honestly rather than lying — with no `.git`
+  (a repo unpacked from the ISO tarball) it returns status 2 and `doctor` says it could not check,
+  instead of reporting a pass. `resi-shell packages` prints the unfiltered 41 for when that is what you
+  actually want to see.
 - **Avahi stays, its dead launcher overrides do not (2026-12-07).** The `bin` package carried
   `NoDisplay=true` overrides for `bssh`, `bvnc` and `avahi-discover` to keep them out of the Noctalia
   launcher and rofi drun. The `avahi` package still ships its CLI tools (`avahi-browse`,
@@ -731,9 +749,3 @@ through the GUI instead, or removed from `settings.toml` by hand. `resi-shell do
   for `Shift+Print` (window screenshots) specifically.
 - The GTK folder-icon color (Papirus) doesn't follow the wallpaper palette; only the app chrome
   does. `papirus-folders` (AUR) could recolor it but hasn't been added.
-- Nothing guards `resi/packages.pacman` against a package being dropped by accident. The
-  `poppler`/`ffmpegthumbnailer`/`exfatprogs` case above went unnoticed for as long as it did because
-  every package in the list was installed on this machine while three *installed* packages were no
-  longer in the list — a direction `resi-shell doctor` does not look in. Checking it properly means
-  deciding which explicitly installed packages are supposed to be listed, which is not obvious (fonts
-  added through Install > Font, one-off tools), so it is written down here rather than guessed at.

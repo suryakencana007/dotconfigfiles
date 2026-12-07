@@ -311,7 +311,7 @@ After installing, the installer is available everywhere as `resi-shell`.
 | `resi-shell update` | Updates everything: this repo, Arch and AUR packages, development tools, plugins; then reloads the desktop. Asks before it starts (`-y` skips the question). The output is saved in `~/.cache/resi-shell-update.log`. |
 | `resi-shell doctor` | Health check. Tells you what is wrong and usually how to fix it. |
 | `resi-shell install` | The full setup again. Safe to repeat; add `--dry-run` to only see what it would do. |
-| `resi-shell packages` | Prints the package lists. |
+| `resi-shell packages` | Prints the package lists, then every explicitly installed package that is in neither list. |
 | `resi-shell lockscreen-layout` | Writes a centered login box for this machine's monitor on the lock screen (done automatically; `--force` rewrites it). |
 
 <details>
@@ -342,8 +342,9 @@ Stow links and broken links, key files pointing into the repo, Hyprland, Noctali
 configs, every menu entry resolving to a real submenu, the lock screen (hyprlock colors and hypridle
 running), script lint, the keyring at login, the background watchers (battery mode, update check,
 clipboard note), the login-screen sync, the boot splash, the Brave extensions, Noctalia settings changed
-in its GUI that now override the repo, the `claude` and `pi` agent copies still matching each other, and
-whether the repo has uncommitted changes.
+in its GUI that now override the repo, the `claude` and `pi` agent copies still matching each other,
+packages that left the package lists while staying installed, and whether the repo has uncommitted
+changes.
 
 </details>
 

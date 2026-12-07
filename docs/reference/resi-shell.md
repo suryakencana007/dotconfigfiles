@@ -10,7 +10,7 @@ After installing, the installer is available everywhere as `resi-shell`. It is t
 | `resi-shell update` | Updates everything: the repo, Arch and AUR packages, development tools, plugins; then reloads the desktop. See [Updating](/guide/updating). |
 | `resi-shell doctor` | Health check. Tells you what is wrong and usually how to fix it. |
 | `resi-shell install` | The full setup again. Safe to repeat. |
-| `resi-shell packages` | Prints the package lists. |
+| `resi-shell packages` | Prints the package lists, then every package you installed explicitly that is in neither list (base system, hardware drivers, tools installed on demand, your own). |
 | `resi-shell lockscreen-layout` | Writes a centered login box for this machine's monitor on the lock screen. Done automatically; `--force` rewrites it. |
 
 ## Options
@@ -38,6 +38,9 @@ After installing, the installer is available everywhere as `resi-shell`. It is t
 - Noctalia settings changed in its GUI that now override the repo (`noctalia-drift`);
 - the `claude` and `pi` agent resources still match each other, apart from the approved
   platform differences in `resi/agent-drift.allow`;
+- no package left `resi/packages.pacman` or `.aur` while staying installed on this machine, which
+  would mean a new machine silently gets less than this one (approved exceptions go in
+  `resi/packages.dropped-ok`);
 - whether the repo has uncommitted changes.
 
 Some checks only make sense inside the desktop session. Run over SSH, `doctor` skips them and says so.
