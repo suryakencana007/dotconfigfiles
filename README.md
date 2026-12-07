@@ -99,7 +99,8 @@ The installer is safe to run again at any time: it only fills in what is missing
 7. **Folders** (`~/Pictures/Screenshots`, `~/Pictures/Wallpapers`) and your **git identity** (asked once,
    stored locally, never committed).
 8. **Services**: NetworkManager, Bluetooth, power-profiles-daemon, greetd.
-9. **GTK**: dark mode, adw-gtk3 theme, Papirus icons; mpv as the default player.
+9. **GTK**: dark mode, adw-gtk3 theme, Papirus icons, JetBrains Mono as the interface font; mpv as the
+   default player.
 10. **Login screen**: noctalia-greeter with its look synced from the desktop.
 11. **Boot splash**: the Resi Arch Plymouth theme and bootloader branding (see [Boot splash](#boot-splash)).
 
@@ -199,7 +200,9 @@ Yes/No, and so does the update.
 - Folder icons follow the theme too (`hypr-folder-color` picks the closest Papirus color).
 - GTK apps (file-roller, nwg-displays, portal dialogs) use adw-gtk3 with Papirus icons in dark
   mode. Luciole is not GTK, but loads the same Papirus icons through gdk-pixbuf/librsvg.
-- Font everywhere: JetBrains Mono Nerd Font.
+- Font everywhere: JetBrains Mono Nerd Font — set directly in the terminal, the shell prompt, Noctalia,
+  rofi and mpv; in GTK apps through gsettings; and in anything that asks for the generic `monospace`
+  family through the `fontconfig` package.
 
 ### Bar and panels
 
@@ -336,9 +339,11 @@ conflicts, it stops and prints the exact commands to run.
 <summary>What <code>doctor</code> checks</summary>
 
 Stow links and broken links, key files pointing into the repo, Hyprland, Noctalia, rofi, tmux and zsh
-configs, script lint, the keyring at login, the background watchers (battery mode, update check,
-clipboard note), the login-screen sync, the boot splash, Noctalia settings changed in its GUI that now
-override the repo, and whether the repo has uncommitted changes.
+configs, every menu entry resolving to a real submenu, the lock screen (hyprlock colors and hypridle
+running), script lint, the keyring at login, the background watchers (battery mode, update check,
+clipboard note), the login-screen sync, the boot splash, the Brave extensions, Noctalia settings changed
+in its GUI that now override the repo, the `claude` and `pi` agent copies still matching each other, and
+whether the repo has uncommitted changes.
 
 </details>
 
@@ -398,9 +403,10 @@ directory. Configs in `~/.config/...` are links into this repo, so editing eithe
 | `alacritty`, `tmux`, `zsh`, `nvim`, `git` | terminal stack |
 | `fastfetch` | system info splash: config and a custom RESI/ARCH logo |
 | `gtk`, `mpv`, `brave` | app settings |
+| `fontconfig` | makes the generic `monospace` family resolve to JetBrains Mono, so apps that ask for it match the terminal |
 | `containers` | Arcane, the containers web UI, as a rootless Podman Quadlet; `registries.conf` so short image names (`postgres:17`) resolve to Docker Hub |
 | `wireplumber` | ALSA rule keeping the Behringer UMC202HD on its "pro-audio" profile |
-| `bin` | helper scripts in `~/.local/bin` and a few launcher entries |
+| `bin` | helper scripts in `~/.local/bin`, plus launcher entries in `~/.local/share/applications` that redirect or hide entries shipped by packages |
 | `claude` | Claude Code skills and agents that know this setup |
 | `pi` | Pi skills, specialized subagents and the subagent extension |
 | `hosts/<hostname>` | per-machine overlay |
@@ -419,10 +425,12 @@ Files that Noctalia renders from templates are in `.gitignore` and never committ
 | `hypr-keybindings` | searchable key binding list (`Super+K`) |
 | `hypr-theme`, `hypr-theme-carousel`, `hypr-folder-color` | palettes, dark/light, wallpaper carousel, folder icon color |
 | `hypr-record` | screen recording toggle |
-| `hypr-webcam` | webcam photo (`hypr-webcam`) and live preview (`hypr-webcam preview`, `ir` for the IR camera) |
+| `hypr-webcam` | webcam photo, and live preview with `hypr-webcam preview` (`ir` for the IR camera) |
 | `hypr-pkg-install` | package picker for install and removal (official repos and AUR) |
 | `hypr-dev-env`, `hypr-docker-db`, `hypr-containers`, `hypr-webapp` | development environments, databases, podman-tui, web apps |
+| `hypr-lock` | one entry point for every lock: key binding, menu, session panel, idle, lid, before suspend; also picks the lock-screen widgets |
 | `hypr-power` | battery mode, power profile, battery limit |
+| `hypr-font` | installs and removes fonts for this user (Install > Font) |
 | `hypr-updates`, `hypr-update-firmware` | update indicator, firmware updates |
 | `hypr-monitors`, `hypr-clamshell`, `hypr-lid-close` | monitor layout tool, lid handling |
 | `hypr-restart-shell` | restart Noctalia safely |
@@ -430,19 +438,20 @@ Files that Noctalia renders from templates are in `.gitignore` and never committ
 | `hypr-tui` | runs a command in a floating terminal, with Yes/No prompts |
 | `noctalia-drift` | finds Noctalia GUI settings that override the repo |
 | `hypr-demo` | records an automatic tour of the features to `~/Videos/resi-shell-demo.mp4` |
+| `figcraft-control` | starts FigCraft with its local control port, so Claude Desktop can drive it over MCP |
 
 </details>
 
 <details>
 <summary>Stow details and manual stow</summary>
 
-`hypr`, `noctalia`, `gtk`, `bin`, `claude`, `containers`, `wireplumber` and the host overlays are stowed with
+`hypr`, `noctalia`, `gtk`, `bin`, `claude`, `pi`, `containers`, `wireplumber` and the host overlays are stowed with
 `--no-folding` (real folders with one link per file), so machine overlays, rendered files and extra
 Quadlets can sit next to the repo files. The others are stowed normally.
 
 ```sh
 cd ~/dotconfigfiles
-stow -t ~ zsh git alacritty tmux nvim rofi mpv brave fastfetch
+stow -t ~ zsh git alacritty tmux nvim rofi mpv brave fastfetch fontconfig
 stow --no-folding -t ~ hypr noctalia claude pi bin gtk containers wireplumber
 (cd hosts && stow --no-folding -t ~ "$(cat /etc/hostname)")
 ```
