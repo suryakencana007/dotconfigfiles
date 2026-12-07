@@ -38,6 +38,7 @@ from a terminal too.
 | `hypr-power` | battery mode, power profile and battery limit (`status`, `apply`, `watch`, `profile`, `charge-limit`) |
 | `hypr-monitors` | opens the monitor layout tool with paths that keep the repo untouched |
 | `hypr-clamshell`, `hypr-lid-close` | lid handling with and without an external monitor |
+| `hypr-lock` | the one entry point for every lock: key binding, menu, session panel, idle timer, lid and before suspend. `--suspend`, `--status`; `widgets` picks the lock-screen widgets (`--list`, `--enable`, `--disable`, `--reset`); `--battery`, `--media`, `--weather` feed the widget labels |
 
 ## Updates
 
@@ -46,13 +47,13 @@ from a terminal too.
 | `hypr-updates` | the update indicator (`check`, `list`, `watch`, `clear`) |
 | `hypr-update-firmware` | firmware updates through fwupd |
 | `hypr-restart-shell` | restarts Noctalia safely (refused while the session is locked) |
-| `hypr-lock` | locks with hyprlock (`--suspend`, `--status`); `widgets` picks the lock-screen widgets (`--list`, `--enable`, `--disable`, `--reset`); `--battery`, `--media`, `--weather` feed the widget labels |
 
 ## Capture
 
 | Script | Purpose |
 |---|---|
 | `hypr-record` | starts or stops a screen recording |
+| `hypr-webcam` | a photo from the laptop camera to `~/Pictures`, or a live preview with `preview`; `ir` uses the infrared camera, `list` shows the V4L2 devices. Terminal only, it has no menu entry |
 | `hypr-clipboard-toast` | the "Copied" note for terminal selections |
 | `hypr-demo` | records an automatic tour of the features to `~/Videos/resi-shell-demo.mp4` (`--no-record` for a dry run, `--shots DIR` for screenshots per scene). The video on the [home page](/#demo) was made with it. |
 
@@ -61,4 +62,5 @@ from a terminal too.
 | Script | Purpose |
 |---|---|
 | `noctalia-drift` | lists Noctalia GUI settings that override the repo; `--fix` restores the repo's values after a backup |
+| `figcraft-control` | starts FigCraft with its local control port (47360) and `~/Designs` as the write root, so Claude Desktop can drive it over MCP. The launcher entry in `bin` points here |
 | `resi-shell` | see [The resi-shell command](/reference/resi-shell) |

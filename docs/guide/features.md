@@ -7,11 +7,14 @@
 - Bar, panels, notifications and the launcher share one style: frosted glass, square corners and the
   same 10 px spacing as the windows.
 - Folder icons follow the theme too (`hypr-folder-color` picks the closest Papirus color).
-- Other GTK apps use adw-gtk3 with Papirus icons in dark mode. The file manager is Luciole,
-  which draws itself on Wayland and OpenGL ES and does not use GTK.
+- GTK apps (file-roller, nwg-displays, the portal dialogs) use adw-gtk3 with Papirus icons in dark
+  mode. The file manager is Luciole, which draws itself on Wayland and OpenGL ES and does not use
+  GTK, but loads the same Papirus icons through gdk-pixbuf.
 - WhatsApp is there from the start as a web app in its own window (see
   [Development tools](/guide/development#web-apps)).
-- One font everywhere: JetBrains Mono Nerd Font.
+- One font everywhere: JetBrains Mono Nerd Font. It is set directly in the terminal, the shell
+  prompt, Noctalia, rofi and mpv, in GTK apps through gsettings, and for anything that asks for the
+  generic `monospace` family through the `fontconfig` package.
 
 Switch the look from the menu under **Style**, or with the [theme keys](/guide/keys#panels).
 
@@ -52,6 +55,8 @@ Noctalia into `hyprlock-colors.conf` whenever the theme changes, so every widget
 
 - alacritty with zsh, oh-my-zsh and a one-line Powerlevel10k prompt.
 - Tools: fzf, zoxide, eza, bat, fd, ripgrep, delta, dust, duf, btop, tldr, lazygit.
+- `fastfetch` prints the system info splash with a custom RESI/ARCH logo; the menu has it under
+  **About**.
 - Selecting text with the mouse copies it, also inside tmux, and shows a small "Copied" note.
 - tmux with `Ctrl+Space` as the prefix; sessions survive a reboot.
 - Neovim with LazyVim; its colors change live with the theme.

@@ -12,8 +12,12 @@ file in the repo are therefore the same file: edit either one.
 | `noctalia` | Noctalia config (`*.toml`) and color templates |
 | `rofi` | launcher and menu layout |
 | `alacritty`, `tmux`, `zsh`, `nvim`, `git` | terminal stack |
+| `fastfetch` | system info splash: config and a custom RESI/ARCH logo |
 | `gtk`, `mpv`, `brave` | app settings |
-| `bin` | [helper scripts](/reference/helpers) in `~/.local/bin` and a few launcher entries |
+| `fontconfig` | makes the generic `monospace` family resolve to JetBrains Mono, so apps that ask for it match the terminal |
+| `containers` | Arcane, the containers web UI, as a rootless Podman Quadlet; `registries.conf` so short image names (`postgres:17`) resolve to Docker Hub |
+| `wireplumber` | ALSA rule keeping the Behringer UMC202HD on its "pro-audio" profile |
+| `bin` | [helper scripts](/reference/helpers) in `~/.local/bin`, plus launcher entries in `~/.local/share/applications` that redirect or hide entries shipped by packages |
 | `claude` | Claude Code skills and agents that know this setup |
 | `pi` | Pi skills, specialized subagents and the subagent extension |
 | `hosts/<hostname>` | [per-machine overlay](/guide/machines) |
@@ -31,9 +35,10 @@ file in the repo are therefore the same file: edit either one.
 
 ## How Stow is used
 
-`hypr`, `noctalia`, `gtk`, `bin`, `claude` and the host overlays are stowed with `--no-folding`: the
-folders in your home stay real folders with one link per file. That lets a machine overlay add files to
-the same folder and lets rendered files sit next to the repo files without ending up inside the repo.
+`hypr`, `noctalia`, `gtk`, `bin`, `claude`, `pi`, `containers`, `wireplumber` and the host overlays are
+stowed with `--no-folding`: the folders in your home stay real folders with one link per file. That lets
+a machine overlay add files to the same folder and lets rendered files sit next to the repo files
+without ending up inside the repo.
 
 The other packages are stowed normally.
 
@@ -41,8 +46,8 @@ By hand, without the installer:
 
 ```sh
 cd ~/dotconfigfiles
-stow -t ~ zsh git alacritty tmux nvim rofi mpv brave
-stow --no-folding -t ~ hypr noctalia claude pi bin gtk
+stow -t ~ zsh git alacritty tmux nvim rofi mpv brave fastfetch fontconfig
+stow --no-folding -t ~ hypr noctalia claude pi bin gtk containers wireplumber
 (cd hosts && stow --no-folding -t ~ "$(cat /etc/hostname)")
 ```
 

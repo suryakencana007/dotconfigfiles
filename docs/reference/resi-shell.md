@@ -28,12 +28,16 @@ After installing, the installer is available everywhere as `resi-shell`. It is t
 - the key files exist and point into the repo;
 - the Hyprland, Noctalia, rofi, tmux and zsh configs load without errors;
 - the menu has no entry that leads nowhere;
+- the lock screen is complete: hyprlock installed, its colors rendered, hypridle running;
 - the scripts pass a syntax check (and shellcheck, when installed);
 - the keyring is unlocked at login;
 - the background helpers are running: battery mode, update check, clipboard note;
 - the login screen has been synced with the desktop;
 - the boot splash is consistent (theme, default, initramfs hook);
+- the Brave extensions are in place, and Arcane's Podman secret exists;
 - Noctalia settings changed in its GUI that now override the repo (`noctalia-drift`);
+- the `claude` and `pi` agent resources still match each other, apart from the approved
+  platform differences in `resi/agent-drift.allow`;
 - whether the repo has uncommitted changes.
 
 Some checks only make sense inside the desktop session. Run over SSH, `doctor` skips them and says so.

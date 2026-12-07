@@ -41,7 +41,8 @@ The installer only fills in what is missing. If it stops halfway, fix the cause 
 7. **Folders** (`~/Pictures/Screenshots`, `~/Pictures/Wallpapers`) and your **git identity** (asked
    once, stored locally, never committed).
 8. **Services**: NetworkManager, Bluetooth, power-profiles-daemon, greetd.
-9. **GTK**: dark mode, adw-gtk3 theme, Papirus icons; mpv as the default player.
+9. **GTK**: dark mode, adw-gtk3 theme, Papirus icons, JetBrains Mono as the interface font; mpv as
+   the default player.
 10. **Login screen**: noctalia-greeter with its look synced from the desktop.
 11. **Boot splash**: the Resi Arch Plymouth theme and bootloader branding, see
     [Boot splash](/guide/boot-splash).
