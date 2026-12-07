@@ -4,7 +4,7 @@ o.bind("SUPER + ALT + RETURN", "Terminal + tmux", "alacritty -e tmux new-session
 o.bind("SUPER + SHIFT + RETURN", "Browser", "brave")
 o.bind("SUPER + SHIFT + B", "Browser", "brave")
 o.bind("SUPER + SHIFT + ALT + B", "Browser (private)", "brave --incognito")
-o.bind("SUPER + SHIFT + F", "File manager", "thunar")
+o.bind("SUPER + SHIFT + F", "File manager", "luciole")
 o.bind("SUPER + SHIFT + N", "Editor (nvim)", "alacritty -e nvim")
 o.bind("SUPER + CTRL + T", "Activity (btop)", "alacritty --class TUI.float -e btop")
 o.bind("SUPER + SHIFT + D", "Containers (podman-tui)", "alacritty --class TUI.large -e " .. os.getenv("HOME") .. "/.local/bin/hypr-containers")   -- ala Docker TUI Omarchy

@@ -7,7 +7,8 @@
 - Bar, panels, notifications and the launcher share one style: frosted glass, square corners and the
   same 10 px spacing as the windows.
 - Folder icons follow the theme too (`hypr-folder-color` picks the closest Papirus color).
-- Thunar and other GTK apps use adw-gtk3 with Papirus icons in dark mode.
+- Other GTK apps use adw-gtk3 with Papirus icons in dark mode. The file manager is Luciole,
+  which draws itself on Wayland and OpenGL ES and does not use GTK.
 - WhatsApp is there from the start as a web app in its own window (see
   [Development tools](/guide/development#web-apps)).
 - One font everywhere: JetBrains Mono Nerd Font.

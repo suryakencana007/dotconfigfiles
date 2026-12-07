@@ -13,7 +13,7 @@ searchable list is on <kbd>Super</kbd>+<kbd>K</kbd>.
 | Terminal with tmux | <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>Enter</kbd> |
 | Drop-down terminal | <kbd>Super</kbd>+<kbd>`</kbd> |
 | Browser (Brave) | <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> |
-| File manager (Thunar) | <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> |
+| File manager (Luciole) | <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> |
 | Containers (podman-tui) | <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> |
 
 ## Windows and workspaces
