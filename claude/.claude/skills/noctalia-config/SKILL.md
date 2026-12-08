@@ -59,16 +59,19 @@ Noctalia merender template lalu menjalankan hook:
 | builtin alacritty | `~/.config/alacritty/themes/noctalia.toml` | diimpor `alacritty.toml` baris pertama |
 | builtin hyprland | `~/.config/hypr/noctalia.lua` | warna border; `hyprland.lua` memanggil `require("noctalia").apply_theme()` |
 | builtin btop/starship/... | aktif via `[theme.templates] builtin_ids` di state | hook gagal kalau app tidak ada (peringatan saja) |
+| builtin `luciole` | `~/.config/luciole/colors.toml` | file manager Luciole (bukan GTK, jadi gsettings tidak berpengaruh) membaca `[colors]` dari sini tiap start; tidak ada hook |
 | user `nvim_base16` | `~/.config/nvim/lua/noctalia.lua` dari `lua/noctalia-template.lua` | hook `pkill -SIGUSR1 nvim` |
 | builtin `gtk3`, `gtk4` | `~/.config/gtk-{3,4}.0/noctalia.css` (+ `gtk.css` berisi @import) | hook `gtk/apply.sh`: gsettings color-scheme + gtk-theme adw-gtk3(-dark) bila terpasang. Aktif via GUI Settings > Templates (state `builtin_ids`). GTK3 butuh paket `adw-gtk-theme` agar warna masuk; mode gelap GTK3 butuh `gtk-application-prefer-dark-theme=1` di settings.ini (paket stow `gtk`). Ikon: `gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark` |
 | user `rofi` | `~/.config/rofi/noctalia.rasi` dari `~/.config/noctalia/templates/rofi.rasi` | rofi membaca saat start, tanpa hook |
 
 `templates.toml` (repo) menyetel `[theme.templates] builtin_ids` untuk mesin baru; kalau state (wizard/GUI) punya
-kunci yang sama, state menang (list tidak digabung). Gejala template tidak aktif: border Hyprland/alacritty/GTK tidak
+kunci yang sama, state menang (list tidak digabung). Gejala template tidak aktif: border Hyprland/alacritty/GTK/Luciole tidak
 ikut ganti warna saat wallpaper diganti -> cek Settings > Templates atau `noctalia config export | grep builtin_ids`.
 Template hanya dirender ulang saat tema berubah, BUKAN saat config-reload atau wallpaper-set dengan gambar yang sama.
 Memaksa render setelah mengedit template: `noctalia msg templates-apply` (render ulang semua template aktif tanpa
-ganti mode dan tanpa hook shell). Palet: `color-scheme-get`, `color-scheme-set wallpaper m3-tonal-spot|m3-content|...`,
+ganti mode dan tanpa hook shell). Luciole butuh template builtin `luciole`; tanpa itu `~/.config/luciole/colors.toml` tidak ada dan jendelanya memakai
+palet bawaan (gelap netral) walau wallpaper berganti. Luciole tidak reload warna otomatis: setelah tema berubah, buka
+ulang Luciole (`pkill -x luciole`). Verifikasi cepat: `grep primary ~/.config/luciole/colors.toml`. Palet: `color-scheme-get`, `color-scheme-set wallpaper m3-tonal-spot|m3-content|...`,
 `color-scheme-set community <Nama>`, `color-scheme-set builtin Noctalia`; mode: `theme-mode-set dark|light|auto`.
 
 Template user baru: tambah `[theme.templates.user.<nama>]` dengan `input_path`, `output_path`, `post_hook`
