@@ -70,8 +70,15 @@ ikut ganti warna saat wallpaper diganti -> cek Settings > Templates atau `noctal
 Template hanya dirender ulang saat tema berubah, BUKAN saat config-reload atau wallpaper-set dengan gambar yang sama.
 Memaksa render setelah mengedit template: `noctalia msg templates-apply` (render ulang semua template aktif tanpa
 ganti mode dan tanpa hook shell). Luciole butuh template builtin `luciole`; tanpa itu `~/.config/luciole/colors.toml` tidak ada dan jendelanya memakai
-palet bawaan (gelap netral) walau wallpaper berganti. Luciole tidak reload warna otomatis: setelah tema berubah, buka
-ulang Luciole (`pkill -x luciole`). Verifikasi cepat: `grep primary ~/.config/luciole/colors.toml`. Palet: `color-scheme-get`, `color-scheme-set wallpaper m3-tonal-spot|m3-content|...`,
+palet bawaan (gelap netral) walau wallpaper berganti. **Luciole punya `PaletteWatcher` sendiri** (inotify ke
+`~/.config/luciole/colors.toml`, terlihat di `strings /usr/bin/luciole` dan `/proc/<pid>/fdinfo`): warna berganti
+LIVE beberapa ratus ms setelah file ditulis, TANPA restart dan TANPA post_hook. Diuji 2026-12-08: `primary` diubah
+manual ke `#00ff00` -> tab + sidebar langsung hijau; dikembalikan -> langsung peach lagi. Jadi template luciole
+jangan diberi post_hook `pkill`.
+Kapan template dirender ulang (diuji): `wallpaper-set` dengan path yang SAMA -> TIDAK render; path BERBEDA -> render
+(palet kebetulan sama pun tetap render); `color-scheme-set` ke skema SAMA -> TIDAK render; skema BERBEDA -> render.
+Jadi pemicunya "state tema berubah", bukan "warna hasil ekstraksi berubah" — `post_hook` akan jalan tiap ganti
+wallpaper walau paletnya identik. Verifikasi cepat: `grep primary ~/.config/luciole/colors.toml`. Palet: `color-scheme-get`, `color-scheme-set wallpaper m3-tonal-spot|m3-content|...`,
 `color-scheme-set community <Nama>`, `color-scheme-set builtin Noctalia`; mode: `theme-mode-set dark|light|auto`.
 
 Template user baru: tambah `[theme.templates.user.<nama>]` dengan `input_path`, `output_path`, `post_hook`
