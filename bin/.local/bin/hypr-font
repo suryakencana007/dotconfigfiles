@@ -2,8 +2,10 @@
 # Pasang/hapus font untuk user ini (tanpa root) ke ~/.local/share/fonts/resi, lalu segarkan cache fontconfig.
 # Dipanggil dari hypr-menu > Install > Font dan > Remove > Font (di dalam hypr-tui).
 #   hypr-font nerd [Name...]     Nerd Font dari rilis GitHub ryanoasis/nerd-fonts; tanpa nama = picker fzf
-#   hypr-font file [path...]     .ttf/.otf/.ttc atau arsip (.zip, .tar.*) berisi font; tanpa argumen = picker dari
-#                                ~/Downloads, ~/Desktop, ~/Documents (fzf, tab = pilih banyak)
+#   hypr-font file [path...]     .ttf/.otf/.ttc atau arsip (.zip, .tar.*) berisi font; tanpa argumen = dialog file
+#                                manager (zenity, cadangan kdialog) yang bisa dibuka dari folder MANA PUN dan mulai di
+#                                folder terakhir; HYPR_FONT_PICKER=terminal = picker fzf dari folder terakhir,
+#                                ~/Downloads, ~/Desktop, ~/Documents (tab = pilih banyak); tanpa zenity/kdialog juga fzf
 #   hypr-font remove [name...]   hapus set font yang dipasang skrip ini; tanpa nama = picker fzf
 #   hypr-font list               set font terpasang: nama, jumlah berkas, keluarga font
 # Tiap set = satu folder: resi/NerdFonts/<Name> atau resi/custom/<name>, jadi Remove hanya menyentuh font buatan kita.
@@ -71,15 +73,45 @@ nerd_install() {
 }
 
 # ---------- berkas / arsip ----------
+LAST_DIR_FILE="$CACHE/last-font-dir"
+last_dir() { local d; d=$(cat "$LAST_DIR_FILE" 2>/dev/null); [[ -n $d && -d $d ]] && printf '%s' "$d" || printf '%s' "$HOME"; }
+remember_dir() { [[ -d ${1:-} ]] && { mkdir -p "$CACHE"; printf '%s\n' "$1" >"$LAST_DIR_FILE"; }; }
+gui_pick() { # dialog file manager (zenity, cadangan kdialog): satu atau banyak berkas dari folder mana pun
+  local start; start=$(last_dir)
+  local -a filters=(--file-filter='Fonts and archives | *.ttf *.otf *.ttc *.zip *.tar *.tar.* *.tgz'
+                    --file-filter='Font files | *.ttf *.otf *.ttc'
+                    --file-filter='Archives | *.zip *.tar *.tar.* *.tgz')
+  if command -v zenity >/dev/null; then
+    zenity --file-selection --multiple --separator=$'\n' --title="Install font" --filename="$start/" "${filters[@]}" 2>/dev/null
+  elif command -v kdialog >/dev/null; then
+    kdialog --title "Install font" --getopenfilename "$start" '*.ttf *.otf *.ttc *.zip *.tar.* *.tgz|Fonts and archives' 2>/dev/null
+  else
+    return 127
+  fi
+}
 file_install() {
   need bsdtar fc-cache
   local -a files=("$@")
+  if (( ${#files[@]} == 0 )) && [[ ${HYPR_FONT_PICKER:-gui} != terminal ]]; then
+    local picked rc
+    picked=$(gui_pick); rc=$?
+    if (( rc == 0 )) && [[ -n $picked ]]; then
+      mapfile -t files <<<"$picked"
+      remember_dir "$(dirname "${files[0]}")"
+    elif (( rc == 127 )); then
+      warn "zenity/kdialog not found; listing the usual folders instead"
+    elif (( rc > 1 )); then
+      warn "the file dialog failed (exit $rc); listing the usual folders instead"
+    else
+      echo "No file selected."; exit 0
+    fi
+  fi
   if (( ${#files[@]} == 0 )); then
     need fzf
-    local -a dirs=(); local d; for d in "$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents"; do [[ -d $d ]] && dirs+=("$d"); done
+    local -a dirs=(); local d; for d in "$(last_dir)" "$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents"; do [[ -d $d ]] && dirs+=("$d"); done
     mapfile -t files < <(find "${dirs[@]}" -maxdepth 3 -type f \( -iname '*.ttf' -o -iname '*.otf' -o -iname '*.ttc' -o -iname '*.zip' -o -iname '*.tar.*' -o -iname '*.tgz' \) 2>/dev/null \
-      | sort | fzf --multi --layout=reverse --info=inline --color=16 --color='pointer:green,marker:green' \
-            --prompt='  Font file : ' --header='fonts and archives under ~/Downloads, ~/Desktop, ~/Documents; tab: multi-select')
+      | sort -u | fzf --multi --layout=reverse --info=inline --color=16 --color='pointer:green,marker:green' \
+            --prompt='  Font file : ' --header="fonts and archives under $(last_dir) (and ~/Downloads, ~/Desktop, ~/Documents); tab: multi-select")
     (( ${#files[@]} )) || { echo "No file selected."; exit 0; }
   fi
   local f name dest tmp rc=0
