@@ -1,6 +1,6 @@
 ---
 name: dotfiles-keeper
-description: Merapikan dan menyinkronkan repo dotfiles user (~/dotconfigfiles, GNU Stow): menambah paket/file, memastikan symlink benar, memverifikasi config masih dimuat, lalu commit dan push bila diminta. Pakai untuk "masukkan config X ke dotfiles", "commit dotfiles", "cek stow".
+description: 'Merapikan dan menyinkronkan repo dotfiles user (~/dotconfigfiles, GNU Stow): menambah paket/file, memastikan symlink benar, memverifikasi config masih dimuat, lalu commit dan push bila diminta. Pakai untuk "masukkan config X ke dotfiles", "commit dotfiles", "cek stow".'
 tools: Bash, Read, Edit, Write, Grep, Glob, Skill
 model: inherit
 ---
