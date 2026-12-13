@@ -55,6 +55,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      # v5 = sama dengan v4 selain runtime-nya Node 24; v4 memicu peringatan deprecation
+      # Node 20 di tiap run. Tidak ada input atau perilaku yang berubah.
       - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         id: deployment
