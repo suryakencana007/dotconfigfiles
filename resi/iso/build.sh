@@ -88,7 +88,7 @@ sed -i -e "s|^iso_name=.*|iso_name=\"resi-shell\"|" \
        -e "s|^iso_application=.*|iso_application=\"resi-shell installer\"|" \
        -e "s|^iso_version=.*|iso_version=\"$stamp\"|" "$PROFILE/profiledef.sh"
 # file_permissions: tambahkan skrip kita (array bash di profiledef.sh)
-sed -i "s|^file_permissions=(|file_permissions=(\n  [\"/usr/local/bin/resi-iso-install\"]=\"0:0:755\"\n  [\"/usr/local/bin/resi-iso-postinstall\"]=\"0:0:755\"\n  [\"/root/.zlogin\"]=\"0:0:644\"|" "$PROFILE/profiledef.sh"
+sed -i "s|^file_permissions=(|file_permissions=(\n  [\"/usr/local/bin/resi-iso-install\"]=\"0:0:755\"\n  [\"/usr/local/bin/resi-iso-postinstall\"]=\"0:0:755\"\n  [\"/usr/local/bin/resi-iso-resume\"]=\"0:0:755\"\n  [\"/root/.zlogin\"]=\"0:0:644\"|" "$PROFILE/profiledef.sh"
 
 # Branding menu boot ISO: "Resi Arch installer" (systemd-boot UEFI, GRUB, syslinux BIOS) + splash syslinux dari resi/boot
 sed -i 's/Arch Linux install medium/Resi Arch installer/g' "$PROFILE"/efiboot/loader/entries/*.conf "$PROFILE"/grub/*.cfg "$PROFILE"/syslinux/*.cfg

@@ -82,7 +82,9 @@ to GitHub so later updates work.
 ## If something goes wrong
 
 A failed stage is marked and the last error lines are shown, with the path of the full log. The target
-stays mounted at `/mnt` so you can look at it. Fix the cause and run `resi-iso-install` again.
+stays mounted at `/mnt` so you can look at it. Fix the cause, then continue with `resi-iso-resume`
+(`-n` shows the plan first). It re-runs the failed stage only: the disk is not wiped, unlike
+`resi-iso-install`.
 
 More about how the ISO works and how to test it in a virtual machine:
 [Installer ISO internals](/reference/iso).

@@ -85,6 +85,31 @@ dmsetup ls --tree                         # open LUKS/LVM mappings
 cat /proc/mdstat                          # md arrays
 ```
 
+## Resume a failed install
+
+If a stage fails (`Installing the desktop: packages, shell, dotfiles, services failed (exit 1)`),
+the disk is **not** wiped and the target stays mounted at `/mnt`, so the run can be continued:
+
+```sh
+resi-iso-resume -n     # show the plan (prepare? install? finish?), change nothing
+resi-iso-resume        # prepare (only if needed) -> install -> finish
+```
+
+The `install` phase is idempotent: packages already installed are skipped, so only the failed step
+is really redone (a few minutes, not a reinstall). Phases are re-run from scratch when the state is
+missing (target unmounted, repo gone, sudoers drop-in already removed, offline mirror no longer
+bound); `prepare` re-extracts the baked repo, so pass `--prepare` only if you want that. If `install`
+fails again, `finish` is **not** run: the drop-in and the mount stay in place so a fix can be
+followed by another `resi-iso-resume`.
+
+Known blocker on ISOs built before commit `5447d6e`: `hypr-lock widgets --init` exited 1 on a fresh
+home (the function's status was that of the last `grep` in `write_widgets`), and `install.sh` runs
+with `set -e`, so the desktop stage died at `Lock screen (hyprlock)` — the very last step — leaving
+`boot_splash` and `finish` unrun. Existing machines never hit it because
+`~/.config/hypr/hyprlock-widgets.conf` already existed there. `resi-iso-resume` neutralises it by
+writing that file before the rerun; it does not edit the target's repo, so its working tree stays
+clean for `git pull`.
+
 ## What the live installer does
 
 1. `resi-iso-install` starts on tty1 (`/root/.zlogin`). It checks the network; with the offline

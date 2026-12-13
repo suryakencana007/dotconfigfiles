@@ -200,7 +200,8 @@ stage() {   # $1 indeks tahap; sisanya perintah. Output ke $LOG; layar hanya spi
       printf '  REBOOT the ISO before trying again -- the new table is already on disk, so re-running\n'
       printf '  resi-iso-install in this session fails the same way.\n\n'
     else
-      printf '  The target stays mounted at /mnt for inspection. Fix the cause, then run  resi-iso-install  again.\n\n'
+      printf '  The target stays mounted at /mnt for inspection. Fix the cause, then run  resi-iso-resume\n'
+      printf '  it continues from the failed stage (prepare/install/finish) without wiping the disk.\n\n'
     fi; } >"$TTY"
   exit "$rc"
 }
