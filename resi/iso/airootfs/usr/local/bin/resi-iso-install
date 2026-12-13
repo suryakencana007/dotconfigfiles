@@ -195,13 +195,54 @@ stage() {   # $1 indeks tahap; sisanya perintah. Output ke $LOG; layar hanya spi
   { echo; printf '%s%s %s failed (exit %s)%s\n\n  Last errors from the log:\n' "$r" "$G_FAIL" "${STAGES[i]}" "$rc" "$o"
     tail -c +"$((off + 1))" "$LOG" | tr '\r' '\n' | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' | grep -iE 'error|failed|fatal|cannot|unable' | grep -vE 'libgpg-error|xcb-util-errors|perl-error|^\(' | tail -8 | cut -c1-110 | sed 's/^/    /'
     printf '\n  Full log: %s   (also: less %s)\n' "$LOG" "$LOG"
-    printf '  The target stays mounted at /mnt for inspection. Fix the cause, then run  resi-iso-install  again.\n\n'; } >"$TTY"
+    if grep -qi 'unable to inform the kernel' "$LOG"; then
+      printf '\n  The kernel refused to re-read the partition table: something was still using %s.\n' "$disk"
+      printf '  REBOOT the ISO before trying again -- the new table is already on disk, so re-running\n'
+      printf '  resi-iso-install in this session fails the same way.\n\n'
+    else
+      printf '  The target stays mounted at /mnt for inspection. Fix the cause, then run  resi-iso-install  again.\n\n'
+    fi; } >"$TTY"
   exit "$rc"
 }
 
-# Sisa percobaan sebelumnya (tahap gagal membiarkan target terpasang di /mnt): lepas dulu supaya disk bisa dihapus lagi
-if mountpoint -q /mnt; then umount -R /mnt 2>/dev/null || true; fi
-cryptsetup close resi_root 2>/dev/null || true
+# ---- preflight: disk harus benar-benar bebas sebelum archinstall menghapusnya ----
+# archinstall menghapus tabel lalu meminta kernel membacanya ulang (BLKRRPART). Bila satu pemakai saja masih
+# memegang disk itu -- mount, swap, LUKS/LVM/md yang terbuka, atau ISO yang justru di-boot dari disk itu sendiri --
+# kernel menolak dengan EBUSY dan parted melempar "_ped.IOException: Partition(s) ... unable to inform the kernel".
+# Pesan itu menyesatkan: tabelnya SUDAH ditulis, jadi satu-satunya obat adalah reboot, dan mengulang
+# resi-iso-install di sesi yang sama gagal dengan pesan yang sama persis. Karena itu periksa di depan dan berhenti
+# dengan sebab yang jelas, bukan menyerahkan disk setengah tertulis ke archinstall.
+disk_busy() {   # $1 = disk; cetak satu baris per pemakai (kosong = bebas)
+  local d=${1#/dev/} n h
+  findmnt -rno SOURCE,TARGET | grep -E "^/dev/$d(p?[0-9]+)?([[]| )" | sed 's/^/mounted: /' || true
+  swapon --raw --noheadings 2>/dev/null | grep -E "^/dev/$d" | sed 's/^/swap: /' || true
+  while read -r n; do
+    for h in /sys/class/block/"$n"/holders/*; do
+      if [[ -e $h ]]; then echo "device-mapper/md: /dev/$n -> $(basename "$h")"; fi
+    done
+  done < <(lsblk -rno NAME "$1")
+}
+# Yang boleh dilepas otomatis: sisa percobaan sebelumnya (tahap gagal meninggalkan target terpasang di /mnt) dan
+# swap. LUKS/LVM/md lain TIDAK ditutup paksa -- bisa milik sistem lain di disk yang sama; cukup dilaporkan.
+release_disk() {
+  if mountpoint -q /mnt; then umount -R /mnt || true; fi
+  swapoff -a 2>/dev/null || true
+  cryptsetup close resi_root 2>/dev/null || true
+}
+
+release_disk
+if busy=$(disk_busy "$disk") && [[ -n $busy ]]; then
+  mapfile -t users <<<"$busy"
+  box "$disk is still in use -- nothing was changed" "" "${users[@]}" "" \
+      "The kernel would refuse to re-read the partition table, so" \
+      "archinstall would leave the disk half-written." "" \
+      "If the ISO was booted from this disk itself (Loopback, an ISO" \
+      "file on its ESP, Ventoy on it): boot it from a USB stick." \
+      "Otherwise close what is listed above (cryptsetup close," \
+      "vgchange -an, mdadm --stop) or reboot the ISO: re-running" \
+      "resi-iso-install in this session fails the same way."
+  exit 1
+fi
 T0=$EPOCHSECONDS
 (( VERBOSE )) || { clear >"$TTY"; printf '\e[?25l' >"$TTY"; }
 # Tanpa jaringan archinstall harus diberi tahu lewat ARGUMEN (bukan kunci JSON): tanpa --skip-ntp ia menunggu

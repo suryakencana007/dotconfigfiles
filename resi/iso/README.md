@@ -58,6 +58,33 @@ archinstall waits for an NTP sync forever, and without `--offline` it opens a Wi
 stage board hides. The dotfiles repo is then linked to GitHub by the first online `resi-shell update`
 (`.git/resi-iso-commit` records the commit the ISO was built from).
 
+## If partitioning fails with `_ped.IOException`
+
+`archinstall` stops with
+
+```
+_ped.IOException: Partition(s) N on /dev/sdX have been written, but we have been unable to
+inform the kernel of the change, probably because it/they are in use.
+```
+
+when something still holds the target disk while the kernel is asked to re-read the partition
+table: a mount left behind by an earlier attempt, swap, an open LUKS/LVM/md device, or — the case
+that fails on every boot — the ISO itself booted from that disk (Loopback through Limine, an ISO
+file on its ESP, Ventoy on the internal disk). The new table is **already on disk**, so reboot the
+ISO before trying again; re-running `resi-iso-install` in the same session fails identically.
+`resi-iso-install` checks this before touching the disk (mounts, swap, device-mapper holders) and
+stops with the holder named instead of letting archinstall get that far.
+
+In the live shell:
+
+```sh
+findmnt -no SOURCE /run/archiso/bootmnt   # the live medium: if it is the target disk, use a USB stick
+findmnt -rn | grep sdXn                   # what is still mounted
+swapon --show                             # swap
+dmsetup ls --tree                         # open LUKS/LVM mappings
+cat /proc/mdstat                          # md arrays
+```
+
 ## What the live installer does
 
 1. `resi-iso-install` starts on tty1 (`/root/.zlogin`). It checks the network; with the offline
