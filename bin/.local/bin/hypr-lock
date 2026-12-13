@@ -76,8 +76,9 @@ write_widgets() { # $@ nama widget, urut sesuai WIDGET_ORDER
     echo "# Satu baris per widget; berkasnya ada di ~/.config/hypr/hyprlock.d/. Kosongkan untuk lock screen polos."
     for w in $WIDGET_ORDER; do printf '%s\n' "$@" | grep -qx -- "$w" && echo "source = ~/.config/hypr/hyprlock.d/$w.conf"; done
   } >"$WIDGETS_CONF"
+  return 0   # status grup = grep terakhir; tanpa ini widget terakhir yang tidak aktif membuat fungsi gagal
 }
-widgets_init() { [[ -f $WIDGETS_CONF ]] || write_widgets $DEFAULT_WIDGETS; }
+widgets_init() { [[ -f $WIDGETS_CONF ]] || write_widgets $DEFAULT_WIDGETS; return 0; }
 widgets_list() { widgets_init; local w; for w in $(available); do printf '%s %-10s %s\n' "$(is_enabled "$w" && echo "✓" || echo " ")" "$w" "$(widget_desc "$w")"; done; }
 widgets_set() { # $1 enable|disable, $2.. nama
   local mode=$1 w cur; shift; widgets_init; cur=$(enabled)
